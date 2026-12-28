@@ -13,6 +13,8 @@ spring:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:18114}/${POSTGRES_DB:eventbank}?currentSchema=customer
     username: ${POSTGRES_USER:eventbank}
     password: ${POSTGRES_PASSWORD:eventbank_secret}
+  flyway:
+    default-schema: customer
   jpa:
     hibernate:
       ddl-auto: validate

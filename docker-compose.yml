@@ -14,7 +14,6 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-18114}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
-      - ./BaseDatos.sql:/docker-entrypoint-initdb.d/01-base-datos.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
