@@ -1,15 +1,16 @@
-package dev.jotaeme.eventbank.customer.api.controller;
+package dev.jotaeme.eventbank.customer.api;
 
 import dev.jotaeme.eventbank.customer.domain.exception.ResourceNotFoundException;
-import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Hidden
+/**
+ * Test-only endpoints. This class is not part of the application.
+ */
 @RestController
 @RequestMapping("/api/_platform")
-public class PlatformTestController {
+class PlatformTestController {
 
     @GetMapping("/not-found")
     public void notFound() {

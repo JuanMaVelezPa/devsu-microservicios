@@ -35,6 +35,8 @@ public class TransactionApplicationService {
 
     private static final int DEFAULT_SIZE = 20;
     private static final int MAX_SIZE = 100;
+    // Largest value of the balance column, DECIMAL(12, 2)
+    private static final BigDecimal MAX_BALANCE = new BigDecimal("9999999999.99");
 
     private final TransactionRepositoryPort transactionRepository;
     private final AccountRepositoryPort accountRepository;
@@ -66,6 +68,9 @@ public class TransactionApplicationService {
         if (type == TransactionType.WITHDRAWAL && balanceAfter.compareTo(BigDecimal.ZERO) < 0) {
             businessMetrics.incrementTransactionRejection("insufficient_funds");
             throw new InsufficientFundsException();
+        }
+        if (balanceAfter.compareTo(MAX_BALANCE) > 0) {
+            throw new IllegalArgumentException("amount: the balance would exceed " + MAX_BALANCE);
         }
 
         account.setBalance(balanceAfter);
