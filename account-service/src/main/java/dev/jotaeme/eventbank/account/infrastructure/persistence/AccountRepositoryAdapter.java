@@ -40,8 +40,13 @@ public class AccountRepositoryAdapter implements AccountRepositoryPort {
     }
 
     @Override
-    public Optional<Account> findByAccountNumber(String accountNumber) {
-        return jpaRepository.findByAccountNumber(accountNumber);
+    public Optional<Account> findByIdForUpdate(Long id) {
+        return jpaRepository.findWithLockById(id);
+    }
+
+    @Override
+    public Optional<Account> findByAccountNumberForUpdate(String accountNumber) {
+        return jpaRepository.findWithLockByAccountNumber(accountNumber);
     }
 
     @Override

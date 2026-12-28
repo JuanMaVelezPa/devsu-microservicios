@@ -13,12 +13,19 @@ public interface AccountRepositoryPort {
 
     Optional<Account> findById(Long id);
 
+    /**
+     * Locks the account until the transaction ends. Every write to an account must read it with a lock,
+     * because saving it also writes its balance.
+     */
+    Optional<Account> findByIdForUpdate(Long id);
+
+    /** Same lock as {@link #findByIdForUpdate}. */
+    Optional<Account> findByAccountNumberForUpdate(String accountNumber);
+
     /** Sorted by ID, ascending. */
     PageResult<Account> findAll(PageQuery query);
 
     boolean existsByAccountNumber(String accountNumber);
-
-    Optional<Account> findByAccountNumber(String accountNumber);
 
     List<Account> findByCustomerIdOrderByIdAsc(Long customerId);
 }

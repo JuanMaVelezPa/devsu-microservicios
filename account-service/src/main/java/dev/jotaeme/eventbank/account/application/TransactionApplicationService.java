@@ -47,7 +47,7 @@ public class TransactionApplicationService {
     public TransactionView register(TransactionCommand command) {
         requireNonZeroAmount(command.amount());
 
-        Account account = accountRepository.findByAccountNumber(command.accountNumber())
+        Account account = accountRepository.findByAccountNumberForUpdate(command.accountNumber())
                 .orElseThrow(AccountNotFoundException::new);
 
         LocalDateTime date = command.date() != null ? command.date() : LocalDateTime.now();

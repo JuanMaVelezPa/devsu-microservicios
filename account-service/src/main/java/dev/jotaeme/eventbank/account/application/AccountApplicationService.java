@@ -66,7 +66,7 @@ public class AccountApplicationService {
     }
 
     public AccountView update(Long id, AccountUpdateCommand command) {
-        Account account = findAccountOrThrow(id);
+        Account account = accountRepository.findByIdForUpdate(id).orElseThrow(AccountNotFoundException::new);
         account.setAccountType(command.accountType());
         account.setStatus(command.status());
         Account saved = accountRepository.save(account);

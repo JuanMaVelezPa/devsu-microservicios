@@ -44,7 +44,7 @@ class TransactionApplicationServiceTest {
     @Test
     void shouldRejectWithdrawalWhenFundsAreInsufficient() {
         Account account = accountWithBalance("478758", new BigDecimal("100"));
-        when(accountRepository.findByAccountNumber("478758")).thenReturn(Optional.of(account));
+        when(accountRepository.findByAccountNumberForUpdate("478758")).thenReturn(Optional.of(account));
 
         assertThatThrownBy(() -> transactionService.register(
                 new TransactionCommand("478758", new BigDecimal("-575"), LocalDateTime.of(2022, 2, 1, 9, 0, 0))))
@@ -61,7 +61,7 @@ class TransactionApplicationServiceTest {
     @Test
     void shouldRegisterDepositAndUpdateBalance() {
         Account account = accountWithBalance("225487", new BigDecimal("100"));
-        when(accountRepository.findByAccountNumber("225487")).thenReturn(Optional.of(account));
+        when(accountRepository.findByAccountNumberForUpdate("225487")).thenReturn(Optional.of(account));
         when(accountRepository.save(account)).thenReturn(account);
         when(transactionRepository.save(any(Transaction.class))).thenAnswer(invocation -> {
             Transaction saved = invocation.getArgument(0);
