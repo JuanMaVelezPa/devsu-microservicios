@@ -19,7 +19,7 @@ public class OpenApiConfig {
             "Accounts, transactions and reports service (port 8082).\n\n"
             + "- Checks customers against the local customer_reference projection, synced through Kafka.\n"
             + "- Transactions: a positive amount is a deposit, a negative one is a withdrawal. Insufficient funds return HTTP 422.\n"
-            + "- Report: GET /api/reports by date range and customer name (case-sensitive, trimmed).\n"
+            + "- Report: GET /api/reports by customer ID and date range.\n"
             + "- Every response uses the ApiResponse envelope, with a correlationId.\n"
             + "- Optional X-Correlation-Id header for end-to-end tracing.";
 

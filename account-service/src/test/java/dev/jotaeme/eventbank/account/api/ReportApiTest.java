@@ -19,11 +19,13 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -60,12 +62,10 @@ class ReportApiTest {
 
     @Test
     void shouldGenerateReportForOneCustomer() throws Exception {
-        mockMvc.perform(get("/api/reports")
-                        .param("from", "2022-02-01")
-                        .param("to", "2022-02-28")
-                        .param("customerName", "Marianela Montalvo"))
+        requestReport(2L)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.customerId").value(2))
                 .andExpect(jsonPath("$.data.customerName").value("Marianela Montalvo"))
                 .andExpect(jsonPath("$.data.from").value("2022-02-01"))
                 .andExpect(jsonPath("$.data.to").value("2022-02-28"))
@@ -85,29 +85,27 @@ class ReportApiTest {
     }
 
     @Test
-    void shouldTrimCustomerNameAndRequireExactCase() throws Exception {
-        mockMvc.perform(get("/api/reports")
-                        .param("from", "2022-02-01")
-                        .param("to", "2022-02-28")
-                        .param("customerName", "  Marianela Montalvo  "))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.customerName").value("Marianela Montalvo"))
-                .andExpect(jsonPath("$.data.accounts", hasSize(2)));
+    void shouldSeparateCustomersWithTheSameName() throws Exception {
+        CustomerReference namesake = customerReferenceRepository.findById(3L).orElseThrow();
+        namesake.setName("Jose Lema");
+        customerReferenceRepository.save(namesake);
 
-        mockMvc.perform(get("/api/reports")
-                        .param("from", "2022-02-01")
-                        .param("to", "2022-02-28")
-                        .param("customerName", "marianela montalvo"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error.code").value("CUSTOMER_NOT_FOUND"));
+        requestReport(1L)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.customerId").value(1))
+                .andExpect(jsonPath("$.data.customerName").value("Jose Lema"))
+                .andExpect(jsonPath("$.data.accounts[*].accountNumber", contains("478758", "585545")));
+
+        requestReport(3L)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.customerId").value(3))
+                .andExpect(jsonPath("$.data.customerName").value("Jose Lema"))
+                .andExpect(jsonPath("$.data.accounts[*].accountNumber", contains("495878")));
     }
 
     @Test
     void shouldIncludeAccountsWithoutTransactionsInRange() throws Exception {
-        mockMvc.perform(get("/api/reports")
-                        .param("from", "2022-02-01")
-                        .param("to", "2022-02-28")
-                        .param("customerName", "Jose Lema"))
+        requestReport(1L)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.accounts", hasSize(2)))
                 .andExpect(jsonPath("$.data.accounts[0].accountNumber").value("478758"))
@@ -118,10 +116,7 @@ class ReportApiTest {
 
     @Test
     void shouldReturn404WhenCustomerNotFound() throws Exception {
-        mockMvc.perform(get("/api/reports")
-                        .param("from", "2022-02-01")
-                        .param("to", "2022-02-28")
-                        .param("customerName", "Missing Customer"))
+        requestReport(999L)
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error.code").value("CUSTOMER_NOT_FOUND"));
     }
@@ -136,15 +131,19 @@ class ReportApiTest {
         createAccountsViaApi();
         createTransactionsViaApi();
 
-        mockMvc.perform(get("/api/reports")
-                        .param("from", "2022-02-01")
-                        .param("to", "2022-02-28")
-                        .param("customerName", "Marianela Montalvo"))
+        requestReport(2L)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.accounts[0].accountNumber").value("225487"))
                 .andExpect(jsonPath("$.data.accounts[0].currentBalance").value(700))
                 .andExpect(jsonPath("$.data.accounts[1].accountNumber").value("496825"))
                 .andExpect(jsonPath("$.data.accounts[1].currentBalance").value(0));
+    }
+
+    private ResultActions requestReport(long customerId) throws Exception {
+        return mockMvc.perform(get("/api/reports")
+                .param("customerId", String.valueOf(customerId))
+                .param("from", "2022-02-01")
+                .param("to", "2022-02-28"));
     }
 
     private void seedCustomersAndAccounts() {

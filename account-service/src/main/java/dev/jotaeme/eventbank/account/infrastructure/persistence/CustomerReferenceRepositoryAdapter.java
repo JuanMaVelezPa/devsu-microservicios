@@ -21,11 +21,6 @@ public class CustomerReferenceRepositoryAdapter implements CustomerReferenceRepo
     }
 
     @Override
-    public Optional<CustomerReference> findByName(String name) {
-        return jpaRepository.findByName(name);
-    }
-
-    @Override
     public CustomerReference save(CustomerReference customerReference) {
         return jpaRepository.save(customerReference);
     }

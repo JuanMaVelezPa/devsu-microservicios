@@ -14,6 +14,7 @@ public final class ReportApiMapper {
 
     public static ReportResponse toResponse(ReportView view) {
         return new ReportResponse(
+                view.customerId(),
                 view.customerName(),
                 view.from(),
                 view.to(),

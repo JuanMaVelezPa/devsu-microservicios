@@ -33,9 +33,8 @@ public class ReportController {
     @Operation(
             summary = "Generate an account statement",
             description = """
-                    Returns the accounts of the customer whose name matches exactly (case-sensitive, trimmed),
-                    with their current balance and their transactions in the range [from, to],
-                    in chronological order.
+                    Returns the accounts of a customer, with their current balance and their transactions
+                    in the range [from, to], in chronological order.
                     """)
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Report generated"),
@@ -43,14 +42,14 @@ public class ReportController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "CUSTOMER_NOT_FOUND - no match in customer_reference")
     })
     public ApiResponse<ReportResponse> generate(
+            @Parameter(description = "Customer ID", example = "2", required = true)
+            @RequestParam Long customerId,
             @Parameter(description = "Start of the range (inclusive)", example = "2022-02-01", required = true)
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @Parameter(description = "End of the range (inclusive)", example = "2022-02-28", required = true)
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-            @Parameter(description = "Exact customer name (case-sensitive; surrounding spaces are ignored)", example = "Marianela Montalvo", required = true)
-            @RequestParam String customerName) {
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         ReportResponse response = ReportApiMapper.toResponse(
-                reportService.generate(new ReportQuery(from, to, customerName)));
+                reportService.generate(new ReportQuery(customerId, from, to)));
         return ApiResponse.success(response, CorrelationContext.get());
     }
 }

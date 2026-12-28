@@ -8,7 +8,5 @@ public interface CustomerReferenceRepositoryPort {
 
     Optional<CustomerReference> findById(Long id);
 
-    Optional<CustomerReference> findByName(String name);
-
     CustomerReference save(CustomerReference customerReference);
 }

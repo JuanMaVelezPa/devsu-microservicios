@@ -42,7 +42,7 @@ public class ReportApplicationService {
     public ReportView generate(ReportQuery query) {
         validateQuery(query);
 
-        CustomerReference customer = customerReferenceRepository.findByName(query.customerName().trim())
+        CustomerReference customer = customerReferenceRepository.findById(query.customerId())
                 .orElseThrow(CustomerNotFoundException::new);
 
         List<AccountReportView> accounts = accountRepository.findByCustomerIdOrderByIdAsc(customer.getId()).stream()
@@ -51,6 +51,7 @@ public class ReportApplicationService {
 
         businessMetrics.incrementReportGenerated();
         return new ReportView(
+                customer.getId(),
                 customer.getName(),
                 query.from(),
                 query.to(),
@@ -65,8 +66,8 @@ public class ReportApplicationService {
         if (query.to() == null) {
             throw new IllegalArgumentException("to: is required");
         }
-        if (query.customerName() == null || query.customerName().isBlank()) {
-            throw new IllegalArgumentException("customerName: is required");
+        if (query.customerId() == null) {
+            throw new IllegalArgumentException("customerId: is required");
         }
         if (query.from().isAfter(query.to())) {
             throw new IllegalArgumentException("from: must not be after to");

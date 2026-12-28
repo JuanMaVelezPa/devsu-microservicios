@@ -7,6 +7,8 @@ import java.util.List;
 
 @Schema(description = "Account statement of a customer for a date range")
 public record ReportResponse(
+        @Schema(description = "Customer ID", example = "2")
+        Long customerId,
         @Schema(description = "Customer name", example = "Marianela Montalvo")
         String customerName,
         @Schema(example = "2022-02-01")
