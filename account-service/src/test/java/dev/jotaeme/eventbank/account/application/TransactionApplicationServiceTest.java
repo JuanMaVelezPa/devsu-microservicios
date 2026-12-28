@@ -3,11 +3,14 @@ package dev.jotaeme.eventbank.account.application;
 import dev.jotaeme.eventbank.account.application.dto.TransactionCommand;
 import dev.jotaeme.eventbank.account.application.port.AccountRepositoryPort;
 import dev.jotaeme.eventbank.account.application.port.BusinessMetricsPort;
+import dev.jotaeme.eventbank.account.application.port.CustomerReferenceRepositoryPort;
 import dev.jotaeme.eventbank.account.application.port.TransactionRepositoryPort;
 import dev.jotaeme.eventbank.account.domain.exception.InsufficientFundsException;
 import dev.jotaeme.eventbank.account.domain.model.Account;
+import dev.jotaeme.eventbank.account.domain.model.CustomerReference;
 import dev.jotaeme.eventbank.account.domain.model.Transaction;
 import dev.jotaeme.eventbank.account.domain.model.TransactionType;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -29,6 +32,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class TransactionApplicationServiceTest {
 
+    private static final Long CUSTOMER_ID = 1L;
+
     @Mock
     private TransactionRepositoryPort transactionRepository;
 
@@ -36,10 +41,21 @@ class TransactionApplicationServiceTest {
     private AccountRepositoryPort accountRepository;
 
     @Mock
+    private CustomerReferenceRepositoryPort customerReferenceRepository;
+
+    @Mock
     private BusinessMetricsPort businessMetrics;
 
     @InjectMocks
     private TransactionApplicationService transactionService;
+
+    @BeforeEach
+    void activeCustomer() {
+        CustomerReference customer = new CustomerReference();
+        customer.setId(CUSTOMER_ID);
+        customer.setActive(true);
+        when(customerReferenceRepository.findById(CUSTOMER_ID)).thenReturn(Optional.of(customer));
+    }
 
     @Test
     void shouldRejectWithdrawalWhenFundsAreInsufficient() {
@@ -86,6 +102,7 @@ class TransactionApplicationServiceTest {
     private static Account accountWithBalance(String accountNumber, BigDecimal balance) {
         Account account = new Account();
         account.setId(1L);
+        account.setCustomerId(CUSTOMER_ID);
         account.setAccountNumber(accountNumber);
         account.setBalance(balance);
         return account;

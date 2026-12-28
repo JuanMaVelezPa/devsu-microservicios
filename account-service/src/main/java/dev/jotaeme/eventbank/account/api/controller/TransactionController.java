@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/transactions")
-@Tag(name = "Transactions", description = "Deposits and withdrawals. A withdrawal without enough funds returns HTTP 422 INSUFFICIENT_FUNDS.")
+@Tag(name = "Transactions", description = "Deposits and withdrawals. The account and its customer must be active.")
 public class TransactionController {
 
     private final TransactionApplicationService transactionService;
@@ -39,14 +39,14 @@ public class TransactionController {
             description = """
                     Applies a deposit (amount > 0) or a withdrawal (amount < 0) to the given account,
                     updates its balance and stores the transaction. If the withdrawal exceeds the balance,
-                    it returns 422 with error.code = INSUFFICIENT_FUNDS.
+                    it returns 422 with error.code = INSUFFICIENT_FUNDS. The account and its customer must be active.
                     """)
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Transaction registered"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "VALIDATION_ERROR - amount is 0, or another field is invalid"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "ACCOUNT_NOT_FOUND"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(
-                    responseCode = "422", description = "INSUFFICIENT_FUNDS - the withdrawal exceeds the balance")
+                    responseCode = "422", description = "INSUFFICIENT_FUNDS, ACCOUNT_INACTIVE or CUSTOMER_INACTIVE")
     })
     public ResponseEntity<ApiResponse<TransactionResponse>> register(@Valid @RequestBody TransactionRequest request) {
         TransactionResponse response = TransactionApiMapper.toResponse(

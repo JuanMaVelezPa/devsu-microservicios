@@ -10,6 +10,8 @@ import dev.jotaeme.eventbank.account.infrastructure.persistence.CustomerReferenc
 import dev.jotaeme.eventbank.account.infrastructure.persistence.TransactionJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -111,6 +113,34 @@ class TransactionApiTest {
                 .isEqualByComparingTo(initialBalance);
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {100, -100})
+    void shouldReturn422WhenAccountIsInactiveAndStoreNothing(int amount) throws Exception {
+        Account account = accountRepository.findByAccountNumber("478758").orElseThrow();
+        account.setStatus(AccountStatus.INACTIVE);
+        accountRepository.save(account);
+
+        registerTransaction("478758", amount, "2022-02-08T08:30:00")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.error.code").value("ACCOUNT_INACTIVE"));
+
+        assertNothingChanged("478758", "2000");
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {100, -100})
+    void shouldReturn422WhenCustomerIsInactiveAndStoreNothing(int amount) throws Exception {
+        CustomerReference customer = customerReferenceRepository.findById(1L).orElseThrow();
+        customer.setActive(false);
+        customerReferenceRepository.save(customer);
+
+        registerTransaction("478758", amount, "2022-02-08T08:30:00")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.error.code").value("CUSTOMER_INACTIVE"));
+
+        assertNothingChanged("478758", "2000");
+    }
+
     @Test
     void shouldReturn404WhenAccountNotFound() throws Exception {
         registerTransaction("000000", 100, "2022-02-01T12:00:00")
@@ -131,6 +161,12 @@ class TransactionApiTest {
         mockMvc.perform(post("/api/transactions").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
+    }
+
+    private void assertNothingChanged(String accountNumber, String balance) {
+        assertThat(transactionRepository.count()).isZero();
+        assertThat(accountRepository.findByAccountNumber(accountNumber).orElseThrow().getBalance())
+                .isEqualByComparingTo(balance);
     }
 
     private org.springframework.test.web.servlet.ResultActions registerTransaction(

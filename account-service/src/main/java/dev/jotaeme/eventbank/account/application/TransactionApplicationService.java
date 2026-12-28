@@ -6,11 +6,16 @@ import dev.jotaeme.eventbank.account.application.dto.TransactionCommand;
 import dev.jotaeme.eventbank.account.application.dto.TransactionView;
 import dev.jotaeme.eventbank.account.application.port.AccountRepositoryPort;
 import dev.jotaeme.eventbank.account.application.port.BusinessMetricsPort;
+import dev.jotaeme.eventbank.account.application.port.CustomerReferenceRepositoryPort;
 import dev.jotaeme.eventbank.account.application.port.TransactionRepositoryPort;
 import dev.jotaeme.eventbank.account.domain.exception.AccountNotFoundException;
+import dev.jotaeme.eventbank.account.domain.exception.InactiveAccountException;
+import dev.jotaeme.eventbank.account.domain.exception.InactiveCustomerException;
 import dev.jotaeme.eventbank.account.domain.exception.InsufficientFundsException;
 import dev.jotaeme.eventbank.account.domain.exception.TransactionNotFoundException;
 import dev.jotaeme.eventbank.account.domain.model.Account;
+import dev.jotaeme.eventbank.account.domain.model.AccountStatus;
+import dev.jotaeme.eventbank.account.domain.model.CustomerReference;
 import dev.jotaeme.eventbank.account.domain.model.Transaction;
 import dev.jotaeme.eventbank.account.domain.model.TransactionType;
 import org.springframework.stereotype.Service;
@@ -33,14 +38,17 @@ public class TransactionApplicationService {
 
     private final TransactionRepositoryPort transactionRepository;
     private final AccountRepositoryPort accountRepository;
+    private final CustomerReferenceRepositoryPort customerReferenceRepository;
     private final BusinessMetricsPort businessMetrics;
 
     public TransactionApplicationService(
             TransactionRepositoryPort transactionRepository,
             AccountRepositoryPort accountRepository,
+            CustomerReferenceRepositoryPort customerReferenceRepository,
             BusinessMetricsPort businessMetrics) {
         this.transactionRepository = transactionRepository;
         this.accountRepository = accountRepository;
+        this.customerReferenceRepository = customerReferenceRepository;
         this.businessMetrics = businessMetrics;
     }
 
@@ -49,6 +57,7 @@ public class TransactionApplicationService {
 
         Account account = accountRepository.findByAccountNumberForUpdate(command.accountNumber())
                 .orElseThrow(AccountNotFoundException::new);
+        requireActiveAccountAndCustomer(account);
 
         LocalDateTime date = command.date() != null ? command.date() : LocalDateTime.now();
         BigDecimal balanceAfter = account.getBalance().add(command.amount());
@@ -95,6 +104,20 @@ public class TransactionApplicationService {
         }
         if (size < 1 || size > MAX_SIZE) {
             throw new IllegalArgumentException("size: must be between 1 and " + MAX_SIZE);
+        }
+    }
+
+    private void requireActiveAccountAndCustomer(Account account) {
+        if (account.getStatus() != AccountStatus.ACTIVE) {
+            businessMetrics.incrementTransactionRejection("account_inactive");
+            throw new InactiveAccountException();
+        }
+        boolean customerActive = customerReferenceRepository.findById(account.getCustomerId())
+                .filter(CustomerReference::isActive)
+                .isPresent();
+        if (!customerActive) {
+            businessMetrics.incrementTransactionRejection("customer_inactive");
+            throw new InactiveCustomerException();
         }
     }
 
