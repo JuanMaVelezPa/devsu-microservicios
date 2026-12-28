@@ -17,7 +17,7 @@ spring:
       group-id: account-service-test
       auto-offset-reset: earliest
 
-devsu:
+eventbank:
   kafka:
-    topic-client-events: devsu.client.events
+    topic-customer-events: eventbank.customer.events
     consumer-group: account-service-test

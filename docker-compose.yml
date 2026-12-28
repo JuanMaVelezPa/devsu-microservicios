@@ -1,7 +1,9 @@
+name: event-bank
+
 services:
   postgres:
     image: postgres:19.0-alpine
-    container_name: devsu-postgres
+    container_name: event-bank-postgres
     restart: unless-stopped
     env_file: .env
     environment:
@@ -22,7 +24,7 @@ services:
   kafka:
     image: apache/kafka:4.4.0
     hostname: kafka
-    container_name: devsu-kafka
+    container_name: event-bank-kafka
     restart: unless-stopped
     ports:
       - "${KAFKA_PORT:-9092}:9092"
@@ -47,18 +49,18 @@ services:
       retries: 10
       start_period: 30s
 
-  client-service:
+  customer-service:
     build:
       context: .
-      dockerfile: client-service/Dockerfile
-    container_name: devsu-client-service
+      dockerfile: customer-service/Dockerfile
+    container_name: event-bank-customer-service
     env_file: .env
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       KAFKA_BROKER: kafka:29092
     ports:
-      - "${CLIENT_SERVICE_PORT:-8081}:8081"
+      - "${CUSTOMER_SERVICE_PORT:-8081}:8081"
     depends_on:
       postgres:
         condition: service_healthy
@@ -76,7 +78,7 @@ services:
     build:
       context: .
       dockerfile: account-service/Dockerfile
-    container_name: devsu-account-service
+    container_name: event-bank-account-service
     env_file: .env
     environment:
       POSTGRES_HOST: postgres
@@ -89,7 +91,7 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
-      client-service:
+      customer-service:
         condition: service_started
     restart: unless-stopped
     healthcheck:
@@ -101,7 +103,7 @@ services:
 
   prometheus:
     image: prom/prometheus:v3.17.0
-    container_name: devsu-prometheus
+    container_name: event-bank-prometheus
     restart: unless-stopped
     ports:
       - "${PROMETHEUS_PORT:-9090}:9090"
@@ -113,14 +115,14 @@ services:
       - --storage.tsdb.path=/prometheus
       - --web.enable-lifecycle
     depends_on:
-      client-service:
+      customer-service:
         condition: service_started
       account-service:
         condition: service_started
 
   grafana:
     image: grafana/grafana:13.4.1
-    container_name: devsu-grafana
+    container_name: event-bank-grafana
     restart: unless-stopped
     env_file: .env
     environment:

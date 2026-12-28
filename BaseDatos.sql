@@ -1,14 +1,14 @@
--- Devsu microservicios bancarios - DDL (ADR-16, sin seed)
--- PostgreSQL: devsu_db | schemas: client, account
+-- Event Bank - DDL (ADR-16, sin seed)
+-- PostgreSQL: eventbank | schemas: customer, account
 
-CREATE SCHEMA IF NOT EXISTS client;
+CREATE SCHEMA IF NOT EXISTS customer;
 CREATE SCHEMA IF NOT EXISTS account;
 
 -- ---------------------------------------------------------------------------
--- Schema client (client-service)
+-- Schema customer (customer-service)
 -- ---------------------------------------------------------------------------
 
-CREATE TABLE client.persona (
+CREATE TABLE customer.persona (
     id              BIGSERIAL PRIMARY KEY,
     nombre          VARCHAR(100) NOT NULL,
     genero          VARCHAR(20),
@@ -21,13 +21,13 @@ CREATE TABLE client.persona (
     CONSTRAINT uq_persona_identificacion UNIQUE (identificacion)
 );
 
-CREATE TABLE client.cliente (
-    id          BIGINT PRIMARY KEY REFERENCES client.persona (id) ON DELETE CASCADE,
+CREATE TABLE customer.cliente (
+    id          BIGINT PRIMARY KEY REFERENCES customer.persona (id) ON DELETE CASCADE,
     contrasena  VARCHAR(255) NOT NULL,
     estado      BOOLEAN NOT NULL DEFAULT TRUE
 );
 
-CREATE TABLE client.outbox_event (
+CREATE TABLE customer.outbox_event (
     id              UUID PRIMARY KEY,
     aggregate_type  VARCHAR(50) NOT NULL,
     aggregate_id    BIGINT NOT NULL,
@@ -38,7 +38,7 @@ CREATE TABLE client.outbox_event (
     published_at    TIMESTAMP
 );
 
-CREATE INDEX idx_outbox_pending ON client.outbox_event (created_at)
+CREATE INDEX idx_outbox_pending ON customer.outbox_event (created_at)
     WHERE published_at IS NULL;
 
 -- ---------------------------------------------------------------------------

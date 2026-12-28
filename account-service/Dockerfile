@@ -6,7 +6,7 @@ RUN apk add --no-cache bash
 COPY mvnw mvnw.cmd ./
 COPY .mvn .mvn
 COPY pom.xml ./
-COPY client-service/pom.xml client-service/pom.xml
+COPY customer-service/pom.xml customer-service/pom.xml
 COPY account-service/pom.xml account-service/pom.xml
 
 RUN chmod +x mvnw \

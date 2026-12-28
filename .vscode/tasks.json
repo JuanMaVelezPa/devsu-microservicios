@@ -21,10 +21,10 @@
       "problemMatcher": ["$maven"]
     },
     {
-      "label": "Maven: client-service spring-boot:run",
+      "label": "Maven: customer-service spring-boot:run",
       "type": "shell",
       "command": ".\\mvnw.cmd",
-      "args": ["-pl", "client-service", "spring-boot:run"],
+      "args": ["-pl", "customer-service", "spring-boot:run"],
       "isBackground": true,
       "problemMatcher": ["$maven"]
     },

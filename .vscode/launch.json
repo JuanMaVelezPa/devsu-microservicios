@@ -3,10 +3,10 @@
   "configurations": [
     {
       "type": "java",
-      "name": "Client Service (:8081)",
+      "name": "Customer Service (:8081)",
       "request": "launch",
-      "mainClass": "com.devsu.client.ClientServiceApplication",
-      "projectName": "client-service",
+      "mainClass": "dev.jotaeme.eventbank.customer.CustomerServiceApplication",
+      "projectName": "customer-service",
       "cwd": "${workspaceFolder}",
       "envFile": "${workspaceFolder}/.env"
     },
@@ -14,7 +14,7 @@
       "type": "java",
       "name": "Account Service (:8082)",
       "request": "launch",
-      "mainClass": "com.devsu.account.AccountServiceApplication",
+      "mainClass": "dev.jotaeme.eventbank.account.AccountServiceApplication",
       "projectName": "account-service",
       "cwd": "${workspaceFolder}",
       "envFile": "${workspaceFolder}/.env"
@@ -24,7 +24,7 @@
     {
       "name": "Both Services",
       "configurations": [
-        "Client Service (:8081)",
+        "Customer Service (:8081)",
         "Account Service (:8082)"
       ],
       "stopAll": true

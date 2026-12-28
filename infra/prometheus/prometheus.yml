@@ -7,10 +7,10 @@ scrape_configs:
     static_configs:
       - targets: ["localhost:9090"]
 
-  - job_name: client-service
+  - job_name: customer-service
     metrics_path: /actuator/prometheus
     static_configs:
-      - targets: ["client-service:8081"]
+      - targets: ["customer-service:8081"]
 
   - job_name: account-service
     metrics_path: /actuator/prometheus

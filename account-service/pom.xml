@@ -5,8 +5,8 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.devsu</groupId>
-        <artifactId>devsu</artifactId>
+        <groupId>dev.jotaeme.eventbank</groupId>
+        <artifactId>event-bank</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
