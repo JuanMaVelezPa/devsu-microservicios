@@ -31,6 +31,7 @@ Bugs reproduced on the running stack:
 | B2 | A deposit to an `INACTIVA` account | Accepted with 201 |
 | B3 | A report for a name that two customers share | 500 `INTERNAL_ERROR` |
 | B4 | An account number longer than 20 characters | 409 `CUENTA_DUPLICADA`, which is false |
+| B5 | A request to a URL that does not exist | 500 `INTERNAL_ERROR` |
 
 Problems found by reading the repo:
 
@@ -50,7 +51,7 @@ Problems found by reading the repo:
 
 - **Rename and translation.** Everything becomes English: code, API paths and fields, error codes and messages, tables, events, metrics, logs, Postman and docs. The map is in "Data model".
 - **Upgrades.** Spring Boot, springdoc, `logstash-logback-encoder` and the Compose images move to their latest stable versions.
-- **Bug fixes.** B1 to B4, each with a test that fails before the fix.
+- **Bug fixes.** B1 to B5, each with a test that fails before the fix.
 - **Technical base.**
   - Flyway owns the schema of each service and replaces `BaseDatos.sql`.
   - Testcontainers (PostgreSQL) replaces H2.
@@ -139,6 +140,7 @@ The `ApiResponse` envelope, `PageResponse`, `X-Correlation-Id` and the Kafka hea
 | `SALDO_NO_DISPONIBLE` | `INSUFFICIENT_FUNDS` | 422 |
 | `CLIENTE_INACTIVO` | `CUSTOMER_INACTIVE` | 422 |
 | (none) | `ACCOUNT_INACTIVE` | 422 |
+| (none) | `NOT_FOUND` | 404 |
 | `VALIDATION_ERROR`, `INTERNAL_ERROR` | unchanged | 400, 500 |
 
 ### Behavior rules
@@ -147,6 +149,7 @@ The `ApiResponse` envelope, `PageResponse`, `X-Correlation-Id` and the Kafka hea
 - **B2:** deposits and withdrawals are rejected when the account is `INACTIVE`, or when its customer is inactive in `customer_reference`.
 - **B3:** the report finds the customer by `customerId`. Names may repeat.
 - **B4:** request fields are validated against the column sizes, including amounts (`DECIMAL(12,2)`). Only a unique-constraint violation returns a `*_DUPLICATE` code.
+- **B5:** an unknown URL returns 404 `NOT_FOUND`. A malformed body, or a missing or invalid parameter, returns 400 `VALIDATION_ERROR`. `INTERNAL_ERROR` is only for unexpected failures.
 - **Kafka:** a failed event is retried 3 times with exponential backoff (1 s, 2 s, 4 s), then goes to `eventbank.customer.events.dlt`. An event with a missing header, an unknown type or an invalid payload goes there without retries.
 
 ### Flyway
@@ -216,7 +219,7 @@ Everything goes in one branch and one pull request, with at least one commit per
 10. B1: concurrency test, then the lock.
 11. B2: tests, then the two rejections.
 12. B3: report by `customerId`, with a test for two customers of the same name.
-13. B4: field validation and the narrower duplicate handling, with tests.
+13. B4 and B5: field validation, the narrower duplicate handling and the client errors that return 500 today, with tests.
 
 **Phase E — Presentation**
 
@@ -278,6 +281,7 @@ gh repo edit JuanMaVelezPa/event-bank \
 - [ ] After `DELETE /api/customers/{id}` is synced, a deposit to that customer's account returns 422 `CUSTOMER_INACTIVE`.
 - [ ] With two customers of the same name, the report for each `customerId` returns 200 with only that customer's accounts.
 - [ ] A 30-character account number returns 400 `VALIDATION_ERROR`. A repeated one returns 409 `ACCOUNT_DUPLICATE`.
+- [ ] An unknown URL returns 404 `NOT_FOUND`. Malformed JSON and a missing report parameter return 400 `VALIDATION_ERROR`.
 
 **Stack and sample data**
 
@@ -310,6 +314,8 @@ gh repo edit JuanMaVelezPa/event-bank \
 - **Yes:** sample data through the APIs, so it goes through the outbox, Kafka and the metrics. **No:** direct SQL.
 - **Yes:** CI, Flyway, screenshots and diagrams.
 - **Yes:** Claude runs the GitHub steps, with a confirmation before each one. The owner merges.
+
+- **Yes:** B5, found during step 4 and added to step 13.
 
 **Defaults set in this spec, to check in review**
 
