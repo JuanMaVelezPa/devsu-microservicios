@@ -10,8 +10,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
 
-import static org.hamcrest.Matchers.nullValue;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -55,8 +55,8 @@ class PlatformApiTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.data").value(nullValue()))
-                .andExpect(jsonPath("$.error.code").value("CLIENTE_NOT_FOUND"))
-                .andExpect(jsonPath("$.error.message").value("Cliente no encontrado"))
+                .andExpect(jsonPath("$.error.code").value("CUSTOMER_NOT_FOUND"))
+                .andExpect(jsonPath("$.error.message").value("Customer not found"))
                 .andExpect(jsonPath("$.correlationId").isNotEmpty());
     }
 }

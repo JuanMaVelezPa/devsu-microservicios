@@ -2,23 +2,23 @@ package dev.jotaeme.eventbank.account.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-@Schema(description = "Envelope estandar de respuesta API")
+@Schema(description = "Standard API response envelope")
 public record ApiResponse<T>(
-        @Schema(description = "true en operaciones exitosas", example = "true")
+        @Schema(description = "true when the operation succeeds", example = "true")
         boolean success,
-        @Schema(description = "Payload de negocio cuando success=true")
+        @Schema(description = "Business payload when success=true")
         T data,
-        @Schema(description = "Detalle del error cuando success=false")
+        @Schema(description = "Error detail when success=false")
         ErrorInfo error,
-        @Schema(description = "ID de trazabilidad (tambien en header X-Correlation-Id)", example = "550e8400-e29b-41d4-a716-446655440000")
+        @Schema(description = "Tracing ID, also in the X-Correlation-Id header", example = "550e8400-e29b-41d4-a716-446655440000")
         String correlationId
 ) {
 
-    @Schema(description = "Codigo y mensaje de error de dominio")
+    @Schema(description = "Error code and message")
     public record ErrorInfo(
-            @Schema(description = "Codigo estable del error", example = "SALDO_NO_DISPONIBLE")
+            @Schema(description = "Stable error code", example = "INSUFFICIENT_FUNDS")
             String code,
-            @Schema(description = "Mensaje legible", example = "Saldo no disponible")
+            @Schema(description = "Readable message", example = "Insufficient funds")
             String message
     ) {
     }

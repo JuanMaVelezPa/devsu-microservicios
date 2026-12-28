@@ -16,11 +16,11 @@ import java.util.List;
 public class OpenApiConfig {
 
     private static final String SERVICE_DESCRIPTION =
-            "Microservicio de Persona/Cliente (puerto 8081).\n\n"
-            + "- CRUD de clientes con contrasena hasheada (BCrypt).\n"
-            + "- Eventos de dominio publicados via Transactional Outbox hacia Kafka.\n"
-            + "- Todas las respuestas usan el envelope ApiResponse con correlationId.\n"
-            + "- Header opcional X-Correlation-Id para trazabilidad end-to-end.";
+            "Customers service (port 8081).\n\n"
+            + "- Customer CRUD, with passwords hashed with BCrypt.\n"
+            + "- Domain events published to Kafka through a transactional outbox.\n"
+            + "- Every response uses the ApiResponse envelope, with a correlationId.\n"
+            + "- Optional X-Correlation-Id header for end-to-end tracing.";
 
     @Bean
     public OpenAPI customerServiceOpenApi() {
@@ -33,8 +33,8 @@ public class OpenApiConfig {
                                 .name("Juan Manuel Vélez Parra")
                                 .url("https://jotaeme.dev")))
                 .servers(List.of(
-                        new Server().url("http://localhost:8081").description("Host local o Docker (puerto publicado)"),
-                        new Server().url("http://customer-service:8081").description("Red interna Docker Compose")))
+                        new Server().url("http://localhost:8081").description("Local host, or the port published by Docker"),
+                        new Server().url("http://customer-service:8081").description("Docker Compose internal network")))
                 .components(new Components()
                         .addParameters("CorrelationId", buildCorrelationIdParameter()));
     }
@@ -51,7 +51,7 @@ public class OpenApiConfig {
         return new io.swagger.v3.oas.models.parameters.Parameter()
                 .in("header")
                 .name("X-Correlation-Id")
-                .description("Identificador de trazabilidad. Si no se envia, el servicio genera uno y lo devuelve en la respuesta.")
+                .description("Tracing identifier. If it is missing, the service generates one and returns it in the response.")
                 .required(false)
                 .schema(new StringSchema().example("550e8400-e29b-41d4-a716-446655440000"));
     }

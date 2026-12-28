@@ -16,12 +16,12 @@ import java.util.List;
 public class OpenApiConfig {
 
     private static final String SERVICE_DESCRIPTION =
-            "Microservicio de Cuentas, Movimientos y Reportes (puerto 8082).\n\n"
-            + "- Valida clientes contra la proyeccion local cliente_referencia (sync Kafka).\n"
-            + "- Movimientos: valor positivo = deposito, negativo = retiro (regla F3: saldo insuficiente -> HTTP 422).\n"
-            + "- Reporte F4: GET /api/reportes por rango de fechas y nombre de cliente (case-sensitive, trim espacios).\n"
-            + "- Todas las respuestas usan el envelope ApiResponse con correlationId.\n"
-            + "- Header opcional X-Correlation-Id para trazabilidad end-to-end.";
+            "Accounts, transactions and reports service (port 8082).\n\n"
+            + "- Checks customers against the local customer_reference projection, synced through Kafka.\n"
+            + "- Transactions: a positive amount is a deposit, a negative one is a withdrawal. Insufficient funds return HTTP 422.\n"
+            + "- Report: GET /api/reports by date range and customer name (case-sensitive, trimmed).\n"
+            + "- Every response uses the ApiResponse envelope, with a correlationId.\n"
+            + "- Optional X-Correlation-Id header for end-to-end tracing.";
 
     @Bean
     public OpenAPI accountServiceOpenApi() {
@@ -34,8 +34,8 @@ public class OpenApiConfig {
                                 .name("Juan Manuel Vélez Parra")
                                 .url("https://jotaeme.dev")))
                 .servers(List.of(
-                        new Server().url("http://localhost:8082").description("Host local o Docker (puerto publicado)"),
-                        new Server().url("http://account-service:8082").description("Red interna Docker Compose")))
+                        new Server().url("http://localhost:8082").description("Local host, or the port published by Docker"),
+                        new Server().url("http://account-service:8082").description("Docker Compose internal network")))
                 .components(new Components()
                         .addParameters("CorrelationId", buildCorrelationIdParameter()));
     }
@@ -52,7 +52,7 @@ public class OpenApiConfig {
         return new io.swagger.v3.oas.models.parameters.Parameter()
                 .in("header")
                 .name("X-Correlation-Id")
-                .description("Identificador de trazabilidad. Si no se envia, el servicio genera uno y lo devuelve en la respuesta.")
+                .description("Tracing identifier. If it is missing, the service generates one and returns it in the response.")
                 .required(false)
                 .schema(new StringSchema().example("550e8400-e29b-41d4-a716-446655440000"));
     }

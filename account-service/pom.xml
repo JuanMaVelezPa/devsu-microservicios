@@ -12,7 +12,7 @@
 
     <artifactId>account-service</artifactId>
     <name>account-service</name>
-    <description>Microservicio de cuentas, movimientos y reportes - puerto 8082</description>
+    <description>Accounts, transactions and reports service, port 8082</description>
 
     <dependencies>
         <dependency>

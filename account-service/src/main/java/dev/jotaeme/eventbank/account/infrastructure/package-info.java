@@ -1,4 +1,4 @@
 /**
- * Capa de infraestructura — adaptadores de persistencia y mensajeria.
+ * Infrastructure layer: persistence and messaging adapters.
  */
 package dev.jotaeme.eventbank.account.infrastructure;

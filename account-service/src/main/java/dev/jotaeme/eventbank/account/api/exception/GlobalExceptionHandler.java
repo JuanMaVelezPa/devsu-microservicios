@@ -2,8 +2,8 @@ package dev.jotaeme.eventbank.account.api.exception;
 
 import dev.jotaeme.eventbank.account.api.context.CorrelationContext;
 import dev.jotaeme.eventbank.account.api.dto.ApiResponse;
-import dev.jotaeme.eventbank.account.domain.exception.CuentaDuplicadaException;
 import dev.jotaeme.eventbank.account.domain.exception.DomainException;
+import dev.jotaeme.eventbank.account.domain.exception.DuplicateAccountException;
 import dev.jotaeme.eventbank.account.domain.exception.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,8 +24,8 @@ public class GlobalExceptionHandler {
         return buildError(HttpStatus.NOT_FOUND, ex);
     }
 
-    @ExceptionHandler(CuentaDuplicadaException.class)
-    public ResponseEntity<ApiResponse<Void>> handleCuentaDuplicada(CuentaDuplicadaException ex) {
+    @ExceptionHandler(DuplicateAccountException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDuplicateAccount(DuplicateAccountException ex) {
         return buildError(HttpStatus.CONFLICT, ex);
     }
 
@@ -43,7 +43,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiResponse<Void>> handleDataIntegrity(DataIntegrityViolationException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.error("CUENTA_DUPLICADA", "Numero de cuenta duplicado", CorrelationContext.get()));
+                .body(ApiResponse.error("ACCOUNT_DUPLICATE", "Account number already exists", CorrelationContext.get()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -60,7 +60,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleUnexpected(Exception ex) {
         log.error("Unhandled exception", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error("INTERNAL_ERROR", "Error interno del servidor", CorrelationContext.get()));
+                .body(ApiResponse.error("INTERNAL_ERROR", "Internal server error", CorrelationContext.get()));
     }
 
     private ResponseEntity<ApiResponse<Void>> buildError(HttpStatus status, DomainException ex) {

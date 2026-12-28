@@ -12,11 +12,11 @@ public class BusinessMetrics {
         this.meterRegistry = meterRegistry;
     }
 
-    public void incrementClienteOperacion(String operacion) {
-        meterRegistry.counter("eventbank.cliente.operaciones", "operacion", operacion).increment();
+    public void incrementCustomerOperation(String operation) {
+        meterRegistry.counter("eventbank.customer.operations", "operation", operation).increment();
     }
 
-    public void incrementOutboxPublicado(String eventType) {
-        meterRegistry.counter("eventbank.outbox.publicados", "event_type", eventType).increment();
+    public void incrementOutboxPublished(String eventType) {
+        meterRegistry.counter("eventbank.outbox.published", "event_type", eventType).increment();
     }
 }

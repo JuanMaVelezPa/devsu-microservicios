@@ -1,4 +1,4 @@
 /**
- * Capa de dominio — entidades y reglas de negocio puras.
+ * Domain layer: entities and business rules.
  */
 package dev.jotaeme.eventbank.account.domain;

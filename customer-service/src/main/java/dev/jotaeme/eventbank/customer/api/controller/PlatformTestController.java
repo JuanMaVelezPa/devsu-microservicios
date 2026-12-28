@@ -13,6 +13,6 @@ public class PlatformTestController {
 
     @GetMapping("/not-found")
     public void notFound() {
-        throw new ResourceNotFoundException("CLIENTE_NOT_FOUND", "Cliente no encontrado");
+        throw new ResourceNotFoundException("CUSTOMER_NOT_FOUND", "Customer not found");
     }
 }

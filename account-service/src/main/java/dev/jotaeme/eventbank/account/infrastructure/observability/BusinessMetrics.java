@@ -12,27 +12,27 @@ public class BusinessMetrics {
         this.meterRegistry = meterRegistry;
     }
 
-    public void incrementCuentaOperacion(String operacion) {
-        meterRegistry.counter("eventbank.cuenta.operaciones", "operacion", operacion).increment();
+    public void incrementAccountOperation(String operation) {
+        meterRegistry.counter("eventbank.account.operations", "operation", operation).increment();
     }
 
-    public void incrementMovimiento(String tipo) {
-        meterRegistry.counter("eventbank.movimiento.operaciones", "tipo", tipo).increment();
+    public void incrementTransaction(String type) {
+        meterRegistry.counter("eventbank.transaction.operations", "type", type).increment();
     }
 
-    public void incrementMovimientoRechazo(String motivo) {
-        meterRegistry.counter("eventbank.movimiento.rechazos", "motivo", motivo).increment();
+    public void incrementTransactionRejection(String reason) {
+        meterRegistry.counter("eventbank.transaction.rejections", "reason", reason).increment();
     }
 
-    public void incrementKafkaEventoProcesado(String eventType) {
-        meterRegistry.counter("eventbank.kafka.eventos.procesados", "event_type", eventType).increment();
+    public void incrementKafkaEventProcessed(String eventType) {
+        meterRegistry.counter("eventbank.kafka.events.processed", "event_type", eventType).increment();
     }
 
-    public void incrementKafkaEventoDuplicado() {
-        meterRegistry.counter("eventbank.kafka.eventos.duplicados").increment();
+    public void incrementKafkaEventDuplicated() {
+        meterRegistry.counter("eventbank.kafka.events.duplicated").increment();
     }
 
-    public void incrementReporteGenerado() {
-        meterRegistry.counter("eventbank.reporte.generados").increment();
+    public void incrementReportGenerated() {
+        meterRegistry.counter("eventbank.reports.generated").increment();
     }
 }

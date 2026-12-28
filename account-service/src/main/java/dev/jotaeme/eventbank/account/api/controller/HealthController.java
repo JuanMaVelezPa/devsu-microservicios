@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/health")
-@Tag(name = "Salud", description = "Verificacion basica del servicio")
+@Tag(name = "Health", description = "Basic service check")
 public class HealthController {
 
     private final String serviceName;
@@ -23,13 +23,13 @@ public class HealthController {
     }
 
     @GetMapping
-    @Operation(summary = "Health check", description = "Indica que la aplicacion responde. Para probes K8s/Docker usar /actuator/health.")
-    @ApiResponses(@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Servicio UP"))
+    @Operation(summary = "Health check", description = "Shows that the application responds. Use /actuator/health for Kubernetes or Docker probes.")
+    @ApiResponses(@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Service is up"))
     public ApiResponse<HealthData> health() {
         return ApiResponse.success(new HealthData("UP", serviceName), CorrelationContext.get());
     }
 
-    @Schema(description = "Estado del microservicio")
+    @Schema(description = "Service status")
     public record HealthData(
             @Schema(example = "UP") String status,
             @Schema(example = "account-service") String service

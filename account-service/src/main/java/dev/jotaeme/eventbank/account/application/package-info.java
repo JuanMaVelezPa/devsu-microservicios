@@ -1,4 +1,4 @@
 /**
- * Capa de aplicacion — casos de uso y puertos.
+ * Application layer: use cases and ports.
  */
 package dev.jotaeme.eventbank.account.application;

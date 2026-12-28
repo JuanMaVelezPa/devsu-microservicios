@@ -13,6 +13,6 @@ public class PlatformTestController {
 
     @GetMapping("/not-found")
     public void notFound() {
-        throw new ResourceNotFoundException("CUENTA_NOT_FOUND", "Cuenta no encontrada");
+        throw new ResourceNotFoundException("ACCOUNT_NOT_FOUND", "Account not found");
     }
 }

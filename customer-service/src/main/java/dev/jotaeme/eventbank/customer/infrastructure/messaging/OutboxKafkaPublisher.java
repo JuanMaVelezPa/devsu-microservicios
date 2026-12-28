@@ -1,11 +1,11 @@
 package dev.jotaeme.eventbank.customer.infrastructure.messaging;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.jotaeme.eventbank.customer.infrastructure.config.EventBankProperties;
 import dev.jotaeme.eventbank.customer.infrastructure.observability.BusinessMetrics;
 import dev.jotaeme.eventbank.customer.infrastructure.persistence.OutboxEvent;
 import dev.jotaeme.eventbank.customer.infrastructure.persistence.OutboxEventJpaRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -74,20 +74,20 @@ public class OutboxKafkaPublisher {
 
             kafkaTemplate.send(record).get();
             outboxEventMarker.markPublished(event.getId());
-            businessMetrics.incrementOutboxPublicado(event.getEventType());
+            businessMetrics.incrementOutboxPublished(event.getEventType());
             log.info(
-                    "Outbox publicado: eventId={} eventType={} aggregateId={}",
+                    "Outbox event published: eventId={} eventType={} aggregateId={}",
                     event.getId(),
                     event.getEventType(),
                     event.getAggregateId()
             );
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            log.warn("Publicacion outbox interrumpida: eventId={}", event.getId());
+            log.warn("Outbox publishing interrupted: eventId={}", event.getId());
         } catch (ExecutionException ex) {
-            log.error("Error publicando outbox eventId={}: {}", event.getId(), ex.getMessage());
+            log.error("Failed to publish outbox event eventId={}: {}", event.getId(), ex.getMessage());
         } catch (JsonProcessingException ex) {
-            log.error("Error serializando outbox eventId={}: {}", event.getId(), ex.getMessage());
+            log.error("Failed to serialize outbox event eventId={}: {}", event.getId(), ex.getMessage());
         }
     }
 
