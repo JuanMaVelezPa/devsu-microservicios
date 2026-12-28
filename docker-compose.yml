@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:18.4-alpine
+    image: postgres:19.0-alpine
     container_name: devsu-postgres
     restart: unless-stopped
     env_file: .env
@@ -20,7 +20,7 @@ services:
       retries: 10
 
   kafka:
-    image: apache/kafka:4.3.0
+    image: apache/kafka:4.4.0
     hostname: kafka
     container_name: devsu-kafka
     restart: unless-stopped
@@ -100,7 +100,7 @@ services:
       start_period: 60s
 
   prometheus:
-    image: prom/prometheus:v3.12.0
+    image: prom/prometheus:v3.17.0
     container_name: devsu-prometheus
     restart: unless-stopped
     ports:
@@ -119,7 +119,7 @@ services:
         condition: service_started
 
   grafana:
-    image: grafana/grafana:13.0.1
+    image: grafana/grafana:13.4.1
     container_name: devsu-grafana
     restart: unless-stopped
     env_file: .env
