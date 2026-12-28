@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.jotaeme.eventbank.account.application.dto.CustomerDeletedPayload;
 import dev.jotaeme.eventbank.account.application.dto.CustomerEventPayload;
 import dev.jotaeme.eventbank.account.application.event.CustomerEventType;
+import dev.jotaeme.eventbank.account.application.event.InvalidCustomerEventException;
 import dev.jotaeme.eventbank.account.application.port.BusinessMetricsPort;
 import dev.jotaeme.eventbank.account.application.port.CustomerReferenceRepositoryPort;
 import dev.jotaeme.eventbank.account.application.port.ProcessedEventRepositoryPort;
@@ -47,9 +48,11 @@ public class CustomerReferenceSyncService {
         }
 
         switch (eventType) {
-            case CustomerEventType.CREATED, CustomerEventType.UPDATED -> upsertCustomer(readCustomerPayload(payloadJson));
-            case CustomerEventType.DELETED -> deactivateCustomer(readDeletedPayload(payloadJson).id());
-            default -> throw new IllegalArgumentException("Unsupported event type: " + eventType);
+            case CustomerEventType.CREATED, CustomerEventType.UPDATED ->
+                    upsertCustomer(readPayload(payloadJson, CustomerEventPayload.class));
+            case CustomerEventType.DELETED ->
+                    deactivateCustomer(readPayload(payloadJson, CustomerDeletedPayload.class).id());
+            default -> throw new InvalidCustomerEventException("Unsupported event type: " + eventType);
         }
 
         processedEventRepository.markProcessed(eventId);
@@ -71,7 +74,7 @@ public class CustomerReferenceSyncService {
 
     private void deactivateCustomer(Long customerId) {
         if (customerId == null) {
-            throw new IllegalArgumentException("id: is required in CustomerDeleted");
+            throw new InvalidCustomerEventException("id: is required in CustomerDeleted");
         }
         customerReferenceRepository.findById(customerId).ifPresent(reference -> {
             reference.setActive(false);
@@ -80,19 +83,15 @@ public class CustomerReferenceSyncService {
         });
     }
 
-    private CustomerEventPayload readCustomerPayload(String payloadJson) {
+    private <T> T readPayload(String payloadJson, Class<T> type) {
         try {
-            return objectMapper.readValue(payloadJson, CustomerEventPayload.class);
+            T payload = payloadJson == null ? null : objectMapper.readValue(payloadJson, type);
+            if (payload == null) {
+                throw new InvalidCustomerEventException("Empty payload");
+            }
+            return payload;
         } catch (JsonProcessingException ex) {
-            throw new IllegalArgumentException("Invalid CustomerCreated/CustomerUpdated payload", ex);
-        }
-    }
-
-    private CustomerDeletedPayload readDeletedPayload(String payloadJson) {
-        try {
-            return objectMapper.readValue(payloadJson, CustomerDeletedPayload.class);
-        } catch (JsonProcessingException ex) {
-            throw new IllegalArgumentException("Invalid CustomerDeleted payload", ex);
+            throw new InvalidCustomerEventException("Malformed payload", ex);
         }
     }
 
@@ -100,7 +99,7 @@ public class CustomerReferenceSyncService {
         if (payload.id() == null || payload.name() == null || payload.name().isBlank()
                 || payload.identification() == null || payload.identification().isBlank()
                 || payload.active() == null) {
-            throw new IllegalArgumentException("Incomplete CustomerCreated/CustomerUpdated payload");
+            throw new InvalidCustomerEventException("Incomplete CustomerCreated/CustomerUpdated payload");
         }
     }
 }

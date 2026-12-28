@@ -24,6 +24,12 @@
       "type": "java.lang.String",
       "description": "Kafka consumer group for customer events.",
       "sourceType": "dev.jotaeme.eventbank.account.infrastructure.config.EventBankProperties$Kafka"
+    },
+    {
+      "name": "eventbank.kafka.retry-initial-interval-ms",
+      "type": "java.lang.Long",
+      "description": "Delay before the first retry of a failed event, in milliseconds. It doubles on each of the 3 retries.",
+      "sourceType": "dev.jotaeme.eventbank.account.infrastructure.config.EventBankProperties$Kafka"
     }
   ]
 }

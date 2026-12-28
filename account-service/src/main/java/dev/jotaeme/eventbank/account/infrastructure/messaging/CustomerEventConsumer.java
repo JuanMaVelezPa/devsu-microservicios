@@ -3,6 +3,7 @@ package dev.jotaeme.eventbank.account.infrastructure.messaging;
 import dev.jotaeme.eventbank.account.api.context.CorrelationContext;
 import dev.jotaeme.eventbank.account.api.filter.CorrelationIdFilter;
 import dev.jotaeme.eventbank.account.application.CustomerReferenceSyncService;
+import dev.jotaeme.eventbank.account.application.event.InvalidCustomerEventException;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,7 +35,7 @@ public class CustomerEventConsumer {
         String correlationId = readHeader(record, HEADER_CORRELATION_ID);
 
         if (eventId == null || eventType == null || eventType.isBlank()) {
-            throw new IllegalArgumentException("Missing required Kafka headers: eventId, eventType");
+            throw new InvalidCustomerEventException("Missing required Kafka headers: eventId, eventType");
         }
 
         try {
@@ -59,7 +60,11 @@ public class CustomerEventConsumer {
         if (value == null || value.isBlank()) {
             return null;
         }
-        return UUID.fromString(value);
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException ex) {
+            throw new InvalidCustomerEventException("Header " + headerName + " is not a UUID", ex);
+        }
     }
 
     private String readHeader(ConsumerRecord<String, String> record, String headerName) {

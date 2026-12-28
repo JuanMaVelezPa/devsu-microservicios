@@ -21,6 +21,7 @@ public class EventBankProperties {
 
         private String topicCustomerEvents = "eventbank.customer.events";
         private String consumerGroup = "account-service-customer-events";
+        private long retryInitialIntervalMs = 1000;
 
         public String getTopicCustomerEvents() {
             return topicCustomerEvents;
@@ -36,6 +37,14 @@ public class EventBankProperties {
 
         public void setConsumerGroup(String consumerGroup) {
             this.consumerGroup = consumerGroup;
+        }
+
+        public long getRetryInitialIntervalMs() {
+            return retryInitialIntervalMs;
+        }
+
+        public void setRetryInitialIntervalMs(long retryInitialIntervalMs) {
+            this.retryInitialIntervalMs = retryInitialIntervalMs;
         }
     }
 }
