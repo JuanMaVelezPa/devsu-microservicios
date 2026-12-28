@@ -5,12 +5,12 @@ spring:
   application:
     name: customer-service
   kafka:
-    bootstrap-servers: ${KAFKA_BROKER:localhost:9092}
+    bootstrap-servers: ${KAFKA_BROKER:localhost:18115}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
   datasource:
-    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/${POSTGRES_DB:eventbank}?currentSchema=customer
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:18114}/${POSTGRES_DB:eventbank}?currentSchema=customer
     username: ${POSTGRES_USER:eventbank}
     password: ${POSTGRES_PASSWORD:eventbank_secret}
   jpa:

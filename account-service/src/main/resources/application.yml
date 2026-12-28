@@ -5,7 +5,7 @@ spring:
   application:
     name: account-service
   kafka:
-    bootstrap-servers: ${KAFKA_BROKER:localhost:9092}
+    bootstrap-servers: ${KAFKA_BROKER:localhost:18115}
     consumer:
       group-id: ${eventbank.kafka.consumer-group:account-service-customer-events}
       auto-offset-reset: earliest
@@ -13,7 +13,7 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
   datasource:
-    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/${POSTGRES_DB:eventbank}?currentSchema=account
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:18114}/${POSTGRES_DB:eventbank}?currentSchema=account
     username: ${POSTGRES_USER:eventbank}
     password: ${POSTGRES_PASSWORD:eventbank_secret}
   jpa:

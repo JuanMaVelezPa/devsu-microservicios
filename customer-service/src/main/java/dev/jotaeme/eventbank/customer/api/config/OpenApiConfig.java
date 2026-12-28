@@ -33,7 +33,7 @@ public class OpenApiConfig {
                                 .name("Juan Manuel Vélez Parra")
                                 .url("https://jotaeme.dev")))
                 .servers(List.of(
-                        new Server().url("http://localhost:8081").description("Local host, or the port published by Docker"),
+                        new Server().url("/").description("This server"),
                         new Server().url("http://customer-service:8081").description("Docker Compose internal network")))
                 .components(new Components()
                         .addParameters("CorrelationId", buildCorrelationIdParameter()));
