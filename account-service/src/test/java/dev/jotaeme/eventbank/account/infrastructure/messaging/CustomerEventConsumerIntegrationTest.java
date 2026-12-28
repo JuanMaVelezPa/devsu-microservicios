@@ -1,5 +1,6 @@
 package dev.jotaeme.eventbank.account.infrastructure.messaging;
 
+import dev.jotaeme.eventbank.account.PostgresTestConfiguration;
 import dev.jotaeme.eventbank.account.application.event.CustomerEventType;
 import dev.jotaeme.eventbank.account.infrastructure.config.EventBankProperties;
 import dev.jotaeme.eventbank.account.infrastructure.persistence.CustomerReferenceJpaRepository;
@@ -8,6 +9,7 @@ import org.apache.kafka.clients.producer.ProducerRecord;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.test.context.ActiveProfiles;
@@ -19,6 +21,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
+@Import(PostgresTestConfiguration.class)
 @ActiveProfiles("test")
 @EmbeddedKafka(partitions = 1, topics = "eventbank.customer.events")
 @TestPropertySource(properties = {

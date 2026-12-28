@@ -1,5 +1,6 @@
 package dev.jotaeme.eventbank.customer.api;
 
+import dev.jotaeme.eventbank.customer.PostgresTestConfiguration;
 import dev.jotaeme.eventbank.customer.application.event.CustomerEventType;
 import dev.jotaeme.eventbank.customer.infrastructure.persistence.CustomerJpaRepository;
 import dev.jotaeme.eventbank.customer.infrastructure.persistence.OutboxEventJpaRepository;
@@ -7,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -25,6 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.UUID;
 
 @SpringBootTest
+@Import(PostgresTestConfiguration.class)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional

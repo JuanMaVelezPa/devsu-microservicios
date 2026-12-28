@@ -1,5 +1,6 @@
 package dev.jotaeme.eventbank.account.application;
 
+import dev.jotaeme.eventbank.account.PostgresTestConfiguration;
 import dev.jotaeme.eventbank.account.application.event.CustomerEventType;
 import dev.jotaeme.eventbank.account.domain.model.CustomerReference;
 import dev.jotaeme.eventbank.account.infrastructure.persistence.CustomerReferenceJpaRepository;
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +18,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
+@Import(PostgresTestConfiguration.class)
 @ActiveProfiles("test")
 @Transactional
 class CustomerReferenceSyncServiceTest {

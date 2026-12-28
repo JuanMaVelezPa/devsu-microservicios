@@ -1,16 +1,4 @@
 spring:
-  datasource:
-    url: jdbc:h2:mem:customer_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS customer
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
-  flyway:
-    enabled: false
-  jpa:
-    hibernate:
-      ddl-auto: create-drop
-    properties:
-      hibernate.default_schema: customer
   kafka:
     bootstrap-servers: localhost:9092
 
