@@ -316,6 +316,7 @@ gh repo edit JuanMaVelezPa/event-bank \
 - **Yes:** Claude runs the GitHub steps, with a confirmation before each one. The owner merges.
 
 - **Yes:** B5, found during step 4 and added to step 13.
+- **Yes:** accept the delay between deactivating a customer and rejecting its transactions, and explain it in `docs/architecture.md` with the alternatives: a shorter outbox interval, a synchronous call, a two-step deactivation or a later correction. Deactivating the account itself has no delay.
 
 **Defaults set in this spec, to check in review**
 
