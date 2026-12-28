@@ -1,8 +1,8 @@
 package dev.jotaeme.eventbank.account.application.port;
 
+import dev.jotaeme.eventbank.account.application.dto.PageQuery;
+import dev.jotaeme.eventbank.account.application.dto.PageResult;
 import dev.jotaeme.eventbank.account.domain.model.Account;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,7 +13,8 @@ public interface AccountRepositoryPort {
 
     Optional<Account> findById(Long id);
 
-    Page<Account> findAll(Pageable pageable);
+    /** Sorted by ID, ascending. */
+    PageResult<Account> findAll(PageQuery query);
 
     boolean existsByAccountNumber(String accountNumber);
 

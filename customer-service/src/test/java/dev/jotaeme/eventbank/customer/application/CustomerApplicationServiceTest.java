@@ -1,11 +1,11 @@
 package dev.jotaeme.eventbank.customer.application;
 
 import dev.jotaeme.eventbank.customer.application.dto.CustomerCommand;
+import dev.jotaeme.eventbank.customer.application.port.BusinessMetricsPort;
 import dev.jotaeme.eventbank.customer.application.port.CustomerOutboxPort;
 import dev.jotaeme.eventbank.customer.application.port.CustomerRepositoryPort;
 import dev.jotaeme.eventbank.customer.domain.exception.DuplicateCustomerException;
 import dev.jotaeme.eventbank.customer.domain.model.Customer;
-import dev.jotaeme.eventbank.customer.infrastructure.observability.BusinessMetrics;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -35,7 +35,7 @@ class CustomerApplicationServiceTest {
     private PasswordEncoder passwordEncoder;
 
     @Mock
-    private BusinessMetrics businessMetrics;
+    private BusinessMetricsPort businessMetrics;
 
     @InjectMocks
     private CustomerApplicationService customerService;

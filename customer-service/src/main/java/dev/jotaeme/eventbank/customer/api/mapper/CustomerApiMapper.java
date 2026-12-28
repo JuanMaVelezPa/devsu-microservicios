@@ -4,8 +4,8 @@ import dev.jotaeme.eventbank.customer.api.dto.CustomerRequest;
 import dev.jotaeme.eventbank.customer.api.dto.CustomerResponse;
 import dev.jotaeme.eventbank.customer.api.dto.PageResponse;
 import dev.jotaeme.eventbank.customer.application.dto.CustomerCommand;
-import dev.jotaeme.eventbank.customer.application.dto.CustomerPageView;
 import dev.jotaeme.eventbank.customer.application.dto.CustomerView;
+import dev.jotaeme.eventbank.customer.application.dto.PageResult;
 
 public final class CustomerApiMapper {
 
@@ -38,7 +38,7 @@ public final class CustomerApiMapper {
         );
     }
 
-    public static PageResponse<CustomerResponse> toPageResponse(CustomerPageView page) {
+    public static PageResponse<CustomerResponse> toPageResponse(PageResult<CustomerView> page) {
         return new PageResponse<>(
                 page.content().stream().map(CustomerApiMapper::toResponse).toList(),
                 page.page(),

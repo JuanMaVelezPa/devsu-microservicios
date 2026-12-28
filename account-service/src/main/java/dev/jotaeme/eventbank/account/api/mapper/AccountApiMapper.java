@@ -5,9 +5,9 @@ import dev.jotaeme.eventbank.account.api.dto.AccountResponse;
 import dev.jotaeme.eventbank.account.api.dto.AccountUpdateRequest;
 import dev.jotaeme.eventbank.account.api.dto.PageResponse;
 import dev.jotaeme.eventbank.account.application.dto.AccountCommand;
-import dev.jotaeme.eventbank.account.application.dto.AccountPageView;
 import dev.jotaeme.eventbank.account.application.dto.AccountUpdateCommand;
 import dev.jotaeme.eventbank.account.application.dto.AccountView;
+import dev.jotaeme.eventbank.account.application.dto.PageResult;
 
 public final class AccountApiMapper {
 
@@ -39,7 +39,7 @@ public final class AccountApiMapper {
         );
     }
 
-    public static PageResponse<AccountResponse> toPageResponse(AccountPageView page) {
+    public static PageResponse<AccountResponse> toPageResponse(PageResult<AccountView> page) {
         return new PageResponse<>(
                 page.content().stream().map(AccountApiMapper::toResponse).toList(),
                 page.page(),

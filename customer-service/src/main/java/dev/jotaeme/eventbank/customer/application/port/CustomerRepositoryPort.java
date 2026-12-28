@@ -1,8 +1,8 @@
 package dev.jotaeme.eventbank.customer.application.port;
 
+import dev.jotaeme.eventbank.customer.application.dto.PageQuery;
+import dev.jotaeme.eventbank.customer.application.dto.PageResult;
 import dev.jotaeme.eventbank.customer.domain.model.Customer;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 import java.util.Optional;
 
@@ -16,5 +16,6 @@ public interface CustomerRepositoryPort {
 
     boolean existsByIdentification(String identification);
 
-    Page<Customer> findAll(Pageable pageable);
+    /** Sorted by ID, ascending. */
+    PageResult<Customer> findAll(PageQuery query);
 }

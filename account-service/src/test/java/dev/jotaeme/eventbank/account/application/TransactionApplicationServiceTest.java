@@ -2,12 +2,12 @@ package dev.jotaeme.eventbank.account.application;
 
 import dev.jotaeme.eventbank.account.application.dto.TransactionCommand;
 import dev.jotaeme.eventbank.account.application.port.AccountRepositoryPort;
+import dev.jotaeme.eventbank.account.application.port.BusinessMetricsPort;
 import dev.jotaeme.eventbank.account.application.port.TransactionRepositoryPort;
 import dev.jotaeme.eventbank.account.domain.exception.InsufficientFundsException;
 import dev.jotaeme.eventbank.account.domain.model.Account;
 import dev.jotaeme.eventbank.account.domain.model.Transaction;
 import dev.jotaeme.eventbank.account.domain.model.TransactionType;
-import dev.jotaeme.eventbank.account.infrastructure.observability.BusinessMetrics;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -36,7 +36,7 @@ class TransactionApplicationServiceTest {
     private AccountRepositoryPort accountRepository;
 
     @Mock
-    private BusinessMetrics businessMetrics;
+    private BusinessMetricsPort businessMetrics;
 
     @InjectMocks
     private TransactionApplicationService transactionService;

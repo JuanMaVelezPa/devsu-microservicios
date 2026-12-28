@@ -1,9 +1,10 @@
 package dev.jotaeme.eventbank.account.infrastructure.persistence;
 
+import dev.jotaeme.eventbank.account.application.dto.PageQuery;
+import dev.jotaeme.eventbank.account.application.dto.PageResult;
 import dev.jotaeme.eventbank.account.application.port.AccountRepositoryPort;
 import dev.jotaeme.eventbank.account.domain.model.Account;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -29,8 +30,8 @@ public class AccountRepositoryAdapter implements AccountRepositoryPort {
     }
 
     @Override
-    public Page<Account> findAll(Pageable pageable) {
-        return jpaRepository.findAll(pageable);
+    public PageResult<Account> findAll(PageQuery query) {
+        return PageAdapter.toResult(jpaRepository.findAll(PageAdapter.toPageable(query, Sort.by("id"))));
     }
 
     @Override

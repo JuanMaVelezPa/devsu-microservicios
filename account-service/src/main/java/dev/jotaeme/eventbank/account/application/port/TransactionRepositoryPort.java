@@ -1,8 +1,8 @@
 package dev.jotaeme.eventbank.account.application.port;
 
+import dev.jotaeme.eventbank.account.application.dto.PageQuery;
+import dev.jotaeme.eventbank.account.application.dto.PageResult;
 import dev.jotaeme.eventbank.account.domain.model.Transaction;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -14,7 +14,8 @@ public interface TransactionRepositoryPort {
 
     Optional<Transaction> findById(Long id);
 
-    Page<Transaction> findAll(Pageable pageable);
+    /** Sorted by date and ID, ascending. */
+    PageResult<Transaction> findAll(PageQuery query);
 
     List<Transaction> findByAccountIdAndDateBetweenOrderByDateAscIdAsc(
             Long accountId, LocalDateTime from, LocalDateTime to);

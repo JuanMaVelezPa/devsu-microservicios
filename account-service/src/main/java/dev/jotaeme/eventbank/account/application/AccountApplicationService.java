@@ -1,10 +1,12 @@
 package dev.jotaeme.eventbank.account.application;
 
 import dev.jotaeme.eventbank.account.application.dto.AccountCommand;
-import dev.jotaeme.eventbank.account.application.dto.AccountPageView;
 import dev.jotaeme.eventbank.account.application.dto.AccountUpdateCommand;
 import dev.jotaeme.eventbank.account.application.dto.AccountView;
+import dev.jotaeme.eventbank.account.application.dto.PageQuery;
+import dev.jotaeme.eventbank.account.application.dto.PageResult;
 import dev.jotaeme.eventbank.account.application.port.AccountRepositoryPort;
+import dev.jotaeme.eventbank.account.application.port.BusinessMetricsPort;
 import dev.jotaeme.eventbank.account.application.port.CustomerReferenceRepositoryPort;
 import dev.jotaeme.eventbank.account.domain.exception.AccountNotFoundException;
 import dev.jotaeme.eventbank.account.domain.exception.CustomerReferenceNotFoundException;
@@ -13,10 +15,6 @@ import dev.jotaeme.eventbank.account.domain.exception.InactiveCustomerException;
 import dev.jotaeme.eventbank.account.domain.model.Account;
 import dev.jotaeme.eventbank.account.domain.model.AccountStatus;
 import dev.jotaeme.eventbank.account.domain.model.CustomerReference;
-import dev.jotaeme.eventbank.account.infrastructure.observability.BusinessMetrics;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,12 +27,12 @@ public class AccountApplicationService {
 
     private final AccountRepositoryPort accountRepository;
     private final CustomerReferenceRepositoryPort customerReferenceRepository;
-    private final BusinessMetrics businessMetrics;
+    private final BusinessMetricsPort businessMetrics;
 
     public AccountApplicationService(
             AccountRepositoryPort accountRepository,
             CustomerReferenceRepositoryPort customerReferenceRepository,
-            BusinessMetrics businessMetrics) {
+            BusinessMetricsPort businessMetrics) {
         this.accountRepository = accountRepository;
         this.customerReferenceRepository = customerReferenceRepository;
         this.businessMetrics = businessMetrics;
@@ -58,18 +56,8 @@ public class AccountApplicationService {
     }
 
     @Transactional(readOnly = true)
-    public AccountPageView list(int page, int size) {
-        PageRequest pageable = PageRequest.of(page, normalizeSize(size), Sort.by("id").ascending());
-        Page<Account> result = accountRepository.findAll(pageable);
-        return new AccountPageView(
-                result.getContent().stream().map(this::toView).toList(),
-                result.getNumber(),
-                result.getSize(),
-                result.getTotalElements(),
-                result.getTotalPages(),
-                result.isFirst(),
-                result.isLast()
-        );
+    public PageResult<AccountView> list(int page, int size) {
+        return accountRepository.findAll(new PageQuery(page, normalizeSize(size))).map(this::toView);
     }
 
     @Transactional(readOnly = true)

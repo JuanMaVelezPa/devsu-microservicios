@@ -1,9 +1,10 @@
 package dev.jotaeme.eventbank.account.infrastructure.persistence;
 
+import dev.jotaeme.eventbank.account.application.dto.PageQuery;
+import dev.jotaeme.eventbank.account.application.dto.PageResult;
 import dev.jotaeme.eventbank.account.application.port.TransactionRepositoryPort;
 import dev.jotaeme.eventbank.account.domain.model.Transaction;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -30,8 +31,8 @@ public class TransactionRepositoryAdapter implements TransactionRepositoryPort {
     }
 
     @Override
-    public Page<Transaction> findAll(Pageable pageable) {
-        return jpaRepository.findAll(pageable);
+    public PageResult<Transaction> findAll(PageQuery query) {
+        return PageAdapter.toResult(jpaRepository.findAll(PageAdapter.toPageable(query, Sort.by("date", "id"))));
     }
 
     @Override

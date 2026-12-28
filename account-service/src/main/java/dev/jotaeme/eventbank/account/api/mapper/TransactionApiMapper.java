@@ -3,8 +3,8 @@ package dev.jotaeme.eventbank.account.api.mapper;
 import dev.jotaeme.eventbank.account.api.dto.PageResponse;
 import dev.jotaeme.eventbank.account.api.dto.TransactionRequest;
 import dev.jotaeme.eventbank.account.api.dto.TransactionResponse;
+import dev.jotaeme.eventbank.account.application.dto.PageResult;
 import dev.jotaeme.eventbank.account.application.dto.TransactionCommand;
-import dev.jotaeme.eventbank.account.application.dto.TransactionPageView;
 import dev.jotaeme.eventbank.account.application.dto.TransactionView;
 
 public final class TransactionApiMapper {
@@ -28,7 +28,7 @@ public final class TransactionApiMapper {
         );
     }
 
-    public static PageResponse<TransactionResponse> toPageResponse(TransactionPageView page) {
+    public static PageResponse<TransactionResponse> toPageResponse(PageResult<TransactionView> page) {
         return new PageResponse<>(
                 page.content().stream().map(TransactionApiMapper::toResponse).toList(),
                 page.page(),

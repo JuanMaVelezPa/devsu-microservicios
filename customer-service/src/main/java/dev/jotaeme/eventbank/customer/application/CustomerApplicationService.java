@@ -1,17 +1,15 @@
 package dev.jotaeme.eventbank.customer.application;
 
 import dev.jotaeme.eventbank.customer.application.dto.CustomerCommand;
-import dev.jotaeme.eventbank.customer.application.dto.CustomerPageView;
 import dev.jotaeme.eventbank.customer.application.dto.CustomerView;
+import dev.jotaeme.eventbank.customer.application.dto.PageQuery;
+import dev.jotaeme.eventbank.customer.application.dto.PageResult;
+import dev.jotaeme.eventbank.customer.application.port.BusinessMetricsPort;
 import dev.jotaeme.eventbank.customer.application.port.CustomerOutboxPort;
 import dev.jotaeme.eventbank.customer.application.port.CustomerRepositoryPort;
 import dev.jotaeme.eventbank.customer.domain.exception.CustomerNotFoundException;
 import dev.jotaeme.eventbank.customer.domain.exception.DuplicateCustomerException;
 import dev.jotaeme.eventbank.customer.domain.model.Customer;
-import dev.jotaeme.eventbank.customer.infrastructure.observability.BusinessMetrics;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,13 +24,13 @@ public class CustomerApplicationService {
     private final CustomerRepositoryPort customerRepository;
     private final CustomerOutboxPort customerOutboxPort;
     private final PasswordEncoder passwordEncoder;
-    private final BusinessMetrics businessMetrics;
+    private final BusinessMetricsPort businessMetrics;
 
     public CustomerApplicationService(
             CustomerRepositoryPort customerRepository,
             CustomerOutboxPort customerOutboxPort,
             PasswordEncoder passwordEncoder,
-            BusinessMetrics businessMetrics) {
+            BusinessMetricsPort businessMetrics) {
         this.customerRepository = customerRepository;
         this.customerOutboxPort = customerOutboxPort;
         this.passwordEncoder = passwordEncoder;
@@ -53,18 +51,8 @@ public class CustomerApplicationService {
     }
 
     @Transactional(readOnly = true)
-    public CustomerPageView list(int page, int size) {
-        PageRequest pageable = PageRequest.of(page, normalizeSize(size), Sort.by("id").ascending());
-        Page<Customer> result = customerRepository.findAll(pageable);
-        return new CustomerPageView(
-                result.getContent().stream().map(this::toView).toList(),
-                result.getNumber(),
-                result.getSize(),
-                result.getTotalElements(),
-                result.getTotalPages(),
-                result.isFirst(),
-                result.isLast()
-        );
+    public PageResult<CustomerView> list(int page, int size) {
+        return customerRepository.findAll(new PageQuery(page, normalizeSize(size))).map(this::toView);
     }
 
     @Transactional(readOnly = true)

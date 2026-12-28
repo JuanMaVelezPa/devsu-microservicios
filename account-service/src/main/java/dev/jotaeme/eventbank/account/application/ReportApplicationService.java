@@ -5,13 +5,13 @@ import dev.jotaeme.eventbank.account.application.dto.ReportQuery;
 import dev.jotaeme.eventbank.account.application.dto.ReportView;
 import dev.jotaeme.eventbank.account.application.dto.TransactionReportView;
 import dev.jotaeme.eventbank.account.application.port.AccountRepositoryPort;
+import dev.jotaeme.eventbank.account.application.port.BusinessMetricsPort;
 import dev.jotaeme.eventbank.account.application.port.CustomerReferenceRepositoryPort;
 import dev.jotaeme.eventbank.account.application.port.TransactionRepositoryPort;
 import dev.jotaeme.eventbank.account.domain.exception.CustomerNotFoundException;
 import dev.jotaeme.eventbank.account.domain.model.Account;
 import dev.jotaeme.eventbank.account.domain.model.CustomerReference;
 import dev.jotaeme.eventbank.account.domain.model.Transaction;
-import dev.jotaeme.eventbank.account.infrastructure.observability.BusinessMetrics;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,13 +26,13 @@ public class ReportApplicationService {
     private final CustomerReferenceRepositoryPort customerReferenceRepository;
     private final AccountRepositoryPort accountRepository;
     private final TransactionRepositoryPort transactionRepository;
-    private final BusinessMetrics businessMetrics;
+    private final BusinessMetricsPort businessMetrics;
 
     public ReportApplicationService(
             CustomerReferenceRepositoryPort customerReferenceRepository,
             AccountRepositoryPort accountRepository,
             TransactionRepositoryPort transactionRepository,
-            BusinessMetrics businessMetrics) {
+            BusinessMetricsPort businessMetrics) {
         this.customerReferenceRepository = customerReferenceRepository;
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;

@@ -5,10 +5,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.jotaeme.eventbank.account.application.dto.CustomerDeletedPayload;
 import dev.jotaeme.eventbank.account.application.dto.CustomerEventPayload;
 import dev.jotaeme.eventbank.account.application.event.CustomerEventType;
+import dev.jotaeme.eventbank.account.application.port.BusinessMetricsPort;
 import dev.jotaeme.eventbank.account.application.port.CustomerReferenceRepositoryPort;
 import dev.jotaeme.eventbank.account.application.port.ProcessedEventRepositoryPort;
 import dev.jotaeme.eventbank.account.domain.model.CustomerReference;
-import dev.jotaeme.eventbank.account.infrastructure.observability.BusinessMetrics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -25,13 +25,13 @@ public class CustomerReferenceSyncService {
     private final CustomerReferenceRepositoryPort customerReferenceRepository;
     private final ProcessedEventRepositoryPort processedEventRepository;
     private final ObjectMapper objectMapper;
-    private final BusinessMetrics businessMetrics;
+    private final BusinessMetricsPort businessMetrics;
 
     public CustomerReferenceSyncService(
             CustomerReferenceRepositoryPort customerReferenceRepository,
             ProcessedEventRepositoryPort processedEventRepository,
             ObjectMapper objectMapper,
-            BusinessMetrics businessMetrics) {
+            BusinessMetricsPort businessMetrics) {
         this.customerReferenceRepository = customerReferenceRepository;
         this.processedEventRepository = processedEventRepository;
         this.objectMapper = objectMapper;

@@ -1,9 +1,11 @@
 package dev.jotaeme.eventbank.account.application;
 
+import dev.jotaeme.eventbank.account.application.dto.PageQuery;
+import dev.jotaeme.eventbank.account.application.dto.PageResult;
 import dev.jotaeme.eventbank.account.application.dto.TransactionCommand;
-import dev.jotaeme.eventbank.account.application.dto.TransactionPageView;
 import dev.jotaeme.eventbank.account.application.dto.TransactionView;
 import dev.jotaeme.eventbank.account.application.port.AccountRepositoryPort;
+import dev.jotaeme.eventbank.account.application.port.BusinessMetricsPort;
 import dev.jotaeme.eventbank.account.application.port.TransactionRepositoryPort;
 import dev.jotaeme.eventbank.account.domain.exception.AccountNotFoundException;
 import dev.jotaeme.eventbank.account.domain.exception.InsufficientFundsException;
@@ -11,10 +13,6 @@ import dev.jotaeme.eventbank.account.domain.exception.TransactionNotFoundExcepti
 import dev.jotaeme.eventbank.account.domain.model.Account;
 import dev.jotaeme.eventbank.account.domain.model.Transaction;
 import dev.jotaeme.eventbank.account.domain.model.TransactionType;
-import dev.jotaeme.eventbank.account.infrastructure.observability.BusinessMetrics;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,12 +33,12 @@ public class TransactionApplicationService {
 
     private final TransactionRepositoryPort transactionRepository;
     private final AccountRepositoryPort accountRepository;
-    private final BusinessMetrics businessMetrics;
+    private final BusinessMetricsPort businessMetrics;
 
     public TransactionApplicationService(
             TransactionRepositoryPort transactionRepository,
             AccountRepositoryPort accountRepository,
-            BusinessMetrics businessMetrics) {
+            BusinessMetricsPort businessMetrics) {
         this.transactionRepository = transactionRepository;
         this.accountRepository = accountRepository;
         this.businessMetrics = businessMetrics;
@@ -76,22 +74,10 @@ public class TransactionApplicationService {
     }
 
     @Transactional(readOnly = true)
-    public TransactionPageView list(int page, int size) {
-        PageRequest pageable = PageRequest.of(page, normalizeSize(size), Sort.by("date").ascending().and(Sort.by("id").ascending()));
-        Page<Transaction> result = transactionRepository.findAll(pageable);
-        Map<Long, String> accountNumbers = resolveAccountNumbers(result.getContent());
-
-        return new TransactionPageView(
-                result.getContent().stream()
-                        .map(transaction -> toView(transaction, accountNumbers.get(transaction.getAccountId())))
-                        .toList(),
-                result.getNumber(),
-                result.getSize(),
-                result.getTotalElements(),
-                result.getTotalPages(),
-                result.isFirst(),
-                result.isLast()
-        );
+    public PageResult<TransactionView> list(int page, int size) {
+        PageResult<Transaction> result = transactionRepository.findAll(new PageQuery(page, normalizeSize(size)));
+        Map<Long, String> accountNumbers = resolveAccountNumbers(result.content());
+        return result.map(transaction -> toView(transaction, accountNumbers.get(transaction.getAccountId())));
     }
 
     @Transactional(readOnly = true)
