@@ -140,7 +140,7 @@ The `ApiResponse` envelope, `PageResponse`, `X-Correlation-Id` and the Kafka hea
 | `SALDO_NO_DISPONIBLE` | `INSUFFICIENT_FUNDS` | 422 |
 | `CLIENTE_INACTIVO` | `CUSTOMER_INACTIVE` | 422 |
 | (none) | `ACCOUNT_INACTIVE` | 422 |
-| (none) | `NOT_FOUND` | 404 |
+| (none) | `NOT_FOUND`, `METHOD_NOT_ALLOWED` | 404, 405 |
 | `VALIDATION_ERROR`, `INTERNAL_ERROR` | unchanged | 400, 500 |
 
 ### Behavior rules
@@ -149,7 +149,7 @@ The `ApiResponse` envelope, `PageResponse`, `X-Correlation-Id` and the Kafka hea
 - **B2:** deposits and withdrawals are rejected when the account is `INACTIVE`, or when its customer is inactive in `customer_reference`.
 - **B3:** the report finds the customer by `customerId`. Names may repeat.
 - **B4:** request fields are validated against the column sizes, including amounts (`DECIMAL(12,2)`). Only a unique-constraint violation returns a `*_DUPLICATE` code.
-- **B5:** an unknown URL returns 404 `NOT_FOUND`. A malformed body, or a missing or invalid parameter, returns 400 `VALIDATION_ERROR`. `INTERNAL_ERROR` is only for unexpected failures.
+- **B5:** an unknown URL returns 404 `NOT_FOUND`, and an unsupported method returns 405 `METHOD_NOT_ALLOWED`. A malformed body, or a missing or invalid parameter, returns 400 `VALIDATION_ERROR`. `INTERNAL_ERROR` is only for unexpected failures.
 - **Kafka:** a failed event is retried 3 times with exponential backoff (1 s, 2 s, 4 s), then goes to `eventbank.customer.events.dlt`. An event with a missing header, an unknown type or an invalid payload goes there without retries.
 
 ### Flyway
@@ -281,7 +281,7 @@ gh repo edit JuanMaVelezPa/event-bank \
 - [ ] After `DELETE /api/customers/{id}` is synced, a deposit to that customer's account returns 422 `CUSTOMER_INACTIVE`.
 - [ ] With two customers of the same name, the report for each `customerId` returns 200 with only that customer's accounts.
 - [ ] A 30-character account number returns 400 `VALIDATION_ERROR`. A repeated one returns 409 `ACCOUNT_DUPLICATE`.
-- [ ] An unknown URL returns 404 `NOT_FOUND`. Malformed JSON and a missing report parameter return 400 `VALIDATION_ERROR`.
+- [ ] An unknown URL returns 404 `NOT_FOUND`, and `DELETE /api/accounts/{id}` returns 405 `METHOD_NOT_ALLOWED`. Malformed JSON and a missing report parameter return 400 `VALIDATION_ERROR`.
 
 **Stack and sample data**
 
