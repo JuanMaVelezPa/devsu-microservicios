@@ -1,7 +1,6 @@
 # --- Internal notes ---
 .git-phases.local.md
 *.local.md
-documentation/entrevista-tecnica.md
 
 # --- Secrets and local configuration ---
 .env
