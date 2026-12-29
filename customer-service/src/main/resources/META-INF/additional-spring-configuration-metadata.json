@@ -1,0 +1,47 @@
+{
+  "groups": [
+    {
+      "name": "eventbank",
+      "type": "dev.jotaeme.eventbank.customer.infrastructure.config.EventBankProperties",
+      "sourceType": "dev.jotaeme.eventbank.customer.infrastructure.config.EventBankProperties"
+    },
+    {
+      "name": "eventbank.kafka",
+      "type": "dev.jotaeme.eventbank.customer.infrastructure.config.EventBankProperties$Kafka",
+      "sourceType": "dev.jotaeme.eventbank.customer.infrastructure.config.EventBankProperties",
+      "sourceMethod": "getKafka()"
+    },
+    {
+      "name": "eventbank.outbox",
+      "type": "dev.jotaeme.eventbank.customer.infrastructure.config.EventBankProperties$Outbox",
+      "sourceType": "dev.jotaeme.eventbank.customer.infrastructure.config.EventBankProperties",
+      "sourceMethod": "getOutbox()"
+    }
+  ],
+  "properties": [
+    {
+      "name": "eventbank.kafka.topic-customer-events",
+      "type": "java.lang.String",
+      "description": "Kafka topic for customer domain events.",
+      "sourceType": "dev.jotaeme.eventbank.customer.infrastructure.config.EventBankProperties$Kafka"
+    },
+    {
+      "name": "eventbank.outbox.publish-interval-ms",
+      "type": "java.lang.Long",
+      "description": "Outbox publisher fixed delay in milliseconds. Env: OUTBOX_PUBLISH_INTERVAL_MS.",
+      "sourceType": "dev.jotaeme.eventbank.customer.infrastructure.config.EventBankProperties$Outbox"
+    },
+    {
+      "name": "eventbank.outbox.batch-size",
+      "type": "java.lang.Integer",
+      "description": "Max pending outbox events published per scheduler cycle. Env: OUTBOX_BATCH_SIZE.",
+      "sourceType": "dev.jotaeme.eventbank.customer.infrastructure.config.EventBankProperties$Outbox"
+    },
+    {
+      "name": "eventbank.outbox.publisher-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables scheduled outbox publishing to Kafka.",
+      "sourceType": "dev.jotaeme.eventbank.customer.infrastructure.config.EventBankProperties$Outbox"
+    }
+  ]
+}

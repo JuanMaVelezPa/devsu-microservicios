@@ -1,29 +1,35 @@
 {
   "groups": [
     {
-      "name": "devsu",
-      "type": "com.devsu.account.infrastructure.config.DevsuProperties",
-      "sourceType": "com.devsu.account.infrastructure.config.DevsuProperties"
+      "name": "eventbank",
+      "type": "dev.jotaeme.eventbank.account.infrastructure.config.EventBankProperties",
+      "sourceType": "dev.jotaeme.eventbank.account.infrastructure.config.EventBankProperties"
     },
     {
-      "name": "devsu.kafka",
-      "type": "com.devsu.account.infrastructure.config.DevsuProperties$Kafka",
-      "sourceType": "com.devsu.account.infrastructure.config.DevsuProperties",
+      "name": "eventbank.kafka",
+      "type": "dev.jotaeme.eventbank.account.infrastructure.config.EventBankProperties$Kafka",
+      "sourceType": "dev.jotaeme.eventbank.account.infrastructure.config.EventBankProperties",
       "sourceMethod": "getKafka()"
     }
   ],
   "properties": [
     {
-      "name": "devsu.kafka.topic-client-events",
+      "name": "eventbank.kafka.topic-customer-events",
       "type": "java.lang.String",
-      "description": "Kafka topic for client domain events.",
-      "sourceType": "com.devsu.account.infrastructure.config.DevsuProperties$Kafka"
+      "description": "Kafka topic for customer domain events.",
+      "sourceType": "dev.jotaeme.eventbank.account.infrastructure.config.EventBankProperties$Kafka"
     },
     {
-      "name": "devsu.kafka.consumer-group",
+      "name": "eventbank.kafka.consumer-group",
       "type": "java.lang.String",
-      "description": "Kafka consumer group for client events.",
-      "sourceType": "com.devsu.account.infrastructure.config.DevsuProperties$Kafka"
+      "description": "Kafka consumer group for customer events.",
+      "sourceType": "dev.jotaeme.eventbank.account.infrastructure.config.EventBankProperties$Kafka"
+    },
+    {
+      "name": "eventbank.kafka.retry-initial-interval-ms",
+      "type": "java.lang.Long",
+      "description": "Delay before the first retry of a failed event, in milliseconds. It doubles on each of the 3 retries.",
+      "sourceType": "dev.jotaeme.eventbank.account.infrastructure.config.EventBankProperties$Kafka"
     }
   ]
 }

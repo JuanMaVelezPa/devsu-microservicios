@@ -25,10 +25,10 @@
     "JAVA_HOME": "C:\\Program Files\\Java\\jdk-25.0.1",
     "PATH": "C:\\Program Files\\Java\\jdk-25.0.1\\bin;${env:PATH}"
   },
-  "java.test.defaultConfig": "devsu-tests",
+  "java.test.defaultConfig": "event-bank-tests",
   "java.test.config": [
     {
-      "name": "devsu-tests",
+      "name": "event-bank-tests",
       "workingDirectory": "${workspaceFolder}"
     }
   ],

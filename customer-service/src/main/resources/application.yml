@@ -1,0 +1,61 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: customer-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BROKER:localhost:18115}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:18114}/${POSTGRES_DB:eventbank}?currentSchema=customer
+    username: ${POSTGRES_USER:eventbank}
+    password: ${POSTGRES_PASSWORD:eventbank_secret}
+  flyway:
+    default-schema: customer
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.default_schema: customer
+
+eventbank:
+  kafka:
+    topic-customer-events: ${KAFKA_TOPIC_CUSTOMER_EVENTS:eventbank.customer.events}
+  outbox:
+    publish-interval-ms: ${OUTBOX_PUBLISH_INTERVAL_MS:3000}
+    batch-size: ${OUTBOX_BATCH_SIZE:50}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    display-request-duration: true
+  api-docs:
+    path: /v3/api-docs
+  show-actuator: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      # Buckets for the p95 latency panel in Grafana
+      percentiles-histogram:
+        http.server.requests: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true

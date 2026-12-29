@@ -1,15 +1,14 @@
-# --- Notas internas (no entregar) ---
+# --- Internal notes ---
 .git-phases.local.md
 *.local.md
-documentation/entrevista-tecnica.md
 
-# --- Secretos y configuracion local ---
+# --- Secrets and local configuration ---
 .env
 .env.local
 *.pem
 *.key
 
-# --- Logs (ADR-12: logs JSON en runtime) ---
+# --- Logs ---
 logs/
 *.log
 
@@ -27,7 +26,7 @@ out/
 *.war
 *.ear
 
-# --- Artefactos build legacy (si quedan restos locales) ---
+# --- Legacy build artifacts ---
 .gradle/
 build/
 **/build/
@@ -53,16 +52,16 @@ build/
 Thumbs.db
 desktop.ini
 
-# --- Entrega local (generar al exportar; no versionar copias sueltas) ---
+# --- Local archives ---
 *.zip
 *.rar
 *.7z
 
-# --- Test / coverage (si se activan mas adelante) ---
+# --- Test coverage ---
 .jacoco/
 **/jacoco/
 *.exec
 
-# --- Docker volumes locales (si se montan en carpeta del proyecto) ---
+# --- Local Docker volumes ---
 docker-data/
 postgres-data/
