@@ -136,6 +136,28 @@ services:
     depends_on:
       - prometheus
 
+  # Sample data, only with: docker compose --profile demo up -d
+  demo-seed:
+    profiles: [demo]
+    build:
+      context: ./demo
+      dockerfile_inline: |
+        FROM alpine:3.23
+        RUN apk add --no-cache curl jq
+    container_name: event-bank-demo-seed
+    restart: "no"
+    environment:
+      CUSTOMER_API_URL: http://customer-service:8081
+      ACCOUNT_API_URL: http://account-service:8082
+    volumes:
+      - ./demo/seed.sh:/seed.sh:ro
+    command: ["sh", "/seed.sh"]
+    depends_on:
+      customer-service:
+        condition: service_healthy
+      account-service:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   prometheus_data:
