@@ -1,6 +1,6 @@
 # SPEC 01 — Rename to event-bank and get the repo ready to publish
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** none
 > **Date:** 2026-12-28
 > **Objective:** Turn `<company>-microservicios` into `event-bank`, an English, up-to-date and correct banking microservices repo that is ready to present as a portfolio project.
@@ -260,44 +260,44 @@ gh repo edit JuanMaVelezPa/event-bank \
 
 **Rename and language**
 
-- [ ] `git grep -i` with the old company name prints nothing.
-- [ ] No tracked path contains the old company name, `client-service`, `cliente`, `cuenta` or `movimiento`.
-- [ ] Code, API, tables, messages, docs and Postman have no Spanish text. Proper names are the exception.
-- [ ] `git grep -n "juanmavelezpa@gmail.com"` and `git grep -n "juanmavelezdev"` print nothing outside `specs/`.
+- [x] `git grep -i` with the old company name prints nothing.
+- [x] No tracked path contains the old company name, `client-service`, `cliente`, `cuenta` or `movimiento`.
+- [x] Code, API, tables, messages, docs and Postman have no Spanish text. Proper names are the exception.
+- [x] `git grep -n "juanmavelezpa@gmail.com"` and `git grep -n "juanmavelezdev"` print nothing outside `specs/`.
 
 **Build and technical base**
 
-- [ ] `./mvnw clean verify` passes from a fresh clone, with Docker running and no `chmod`.
-- [ ] The parent is the latest stable Spring Boot 4.x at implementation time, 4.2.1 or newer.
-- [ ] H2 is not in any `pom.xml`, and the API tests run on PostgreSQL.
-- [ ] On an empty volume, Flyway creates both schemas, and each one has its own history table.
-- [ ] The architecture test fails when a class in `application` imports `infrastructure`.
-- [ ] A malformed customer event ends in `eventbank.customer.events.dlt`, and the next valid event is processed.
+- [x] `./mvnw clean verify` passes from a fresh clone, with Docker running and no `chmod`.
+- [x] The parent is the latest stable Spring Boot 4.x at implementation time, 4.2.1 or newer.
+- [x] H2 is not in any `pom.xml`, and the API tests run on PostgreSQL.
+- [x] On an empty volume, Flyway creates both schemas, and each one has its own history table.
+- [x] The architecture test fails when a class in `application` imports `infrastructure`.
+- [x] A malformed customer event ends in `eventbank.customer.events.dlt`, and the next valid event is processed.
 
 **Bugs**
 
-- [ ] 200 concurrent deposits of 10 on an account with balance 0 leave a balance of 2000 and 200 transactions.
-- [ ] A deposit and a withdrawal on an `INACTIVE` account return 422 `ACCOUNT_INACTIVE`, and the balance does not change.
-- [ ] After `DELETE /api/customers/{id}` is synced, a deposit to that customer's account returns 422 `CUSTOMER_INACTIVE`.
-- [ ] With two customers of the same name, the report for each `customerId` returns 200 with only that customer's accounts.
-- [ ] A 30-character account number returns 400 `VALIDATION_ERROR`. A repeated one returns 409 `ACCOUNT_DUPLICATE`.
-- [ ] An unknown URL returns 404 `NOT_FOUND`, and `DELETE /api/accounts/{id}` returns 405 `METHOD_NOT_ALLOWED`. Malformed JSON and a missing report parameter return 400 `VALIDATION_ERROR`.
+- [x] 200 concurrent deposits of 10 on an account with balance 0 leave a balance of 2000 and 200 transactions.
+- [x] A deposit and a withdrawal on an `INACTIVE` account return 422 `ACCOUNT_INACTIVE`, and the balance does not change.
+- [x] After `DELETE /api/customers/{id}` is synced, a deposit to that customer's account returns 422 `CUSTOMER_INACTIVE`.
+- [x] With two customers of the same name, the report for each `customerId` returns 200 with only that customer's accounts.
+- [x] A 30-character account number returns 400 `VALIDATION_ERROR`. A repeated one returns 409 `ACCOUNT_DUPLICATE`.
+- [x] An unknown URL returns 404 `NOT_FOUND`, and `DELETE /api/accounts/{id}` returns 405 `METHOD_NOT_ALLOWED`. Malformed JSON and a missing report parameter return 400 `VALIDATION_ERROR`.
 
 **Stack and sample data**
 
-- [ ] `cp .env.example .env && docker compose up -d --build` ends with both services healthy.
-- [ ] Every published port is bound to `127.0.0.1`.
-- [ ] `docker compose --profile demo up -d` loads the sample data. A second run exits with code 0 and adds nothing.
-- [ ] With the sample data loaded, every panel of the Grafana dashboard for customers, accounts, transactions and the outbox shows data.
-- [ ] The Postman collection runs without failed tests against the stack.
+- [x] `cp .env.example .env && docker compose up -d --build` ends with both services healthy.
+- [x] Every published port is bound to `127.0.0.1`.
+- [x] `docker compose --profile demo up -d` loads the sample data. A second run exits with code 0 and adds nothing.
+- [x] With the sample data loaded, every panel of the Grafana dashboard for customers, accounts, transactions and the outbox shows data.
+- [x] The Postman collection runs without failed tests against the stack.
 
 **Presentation and GitHub**
 
-- [ ] The README has the ten parts, in order, and every relative link in `README.md` and `docs/` opens an existing file.
-- [ ] The Mermaid diagrams render on GitHub.
-- [ ] CI passes on the pull request.
-- [ ] `https://github.com/JuanMaVelezPa/event-bank` opens, the old URL redirects to it, and GitHub detects the MIT license.
-- [ ] The repo has the new description, website and topics, without the topic of the old company name.
+- [x] The README has the ten parts, in order, and every relative link in `README.md` and `docs/` opens an existing file.
+- [x] The Mermaid diagrams render on GitHub.
+- [x] CI passes on the pull request.
+- [x] `https://github.com/JuanMaVelezPa/event-bank` opens, the old URL redirects to it, and GitHub detects the MIT license.
+- [x] The repo has the new description, website and topics, without the topic of the old company name.
 
 ## Decisions
 
@@ -316,6 +316,7 @@ gh repo edit JuanMaVelezPa/event-bank \
 - **Yes:** Claude runs the GitHub steps, with a confirmation before each one. The owner merges.
 
 - **Yes:** B5, found during step 4 and added to step 13.
+- **Yes:** publish latency histogram buckets, found during step 14. Without them the latency panel in Grafana is empty.
 - **Yes:** remove the company name from this spec too, before the pull request. `<company>` marks where it was.
 - **Yes:** accept the delay between deactivating a customer and rejecting its transactions, and explain it in `docs/architecture.md` with the alternatives: a shorter outbox interval, a synchronous call, a two-step deactivation or a later correction. Deactivating the account itself has no delay.
 
