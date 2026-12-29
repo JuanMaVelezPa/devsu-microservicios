@@ -3,11 +3,11 @@
 > **Status:** Approved
 > **Depends on:** none
 > **Date:** 2026-12-28
-> **Objective:** Turn `devsu-microservicios` into `event-bank`, an English, up-to-date and correct banking microservices repo that is ready to present as a portfolio project.
+> **Objective:** Turn `<company>-microservicios` into `event-bank`, an English, up-to-date and correct banking microservices repo that is ready to present as a portfolio project.
 
 ## Why this spec exists
 
-The owner wants this to be the next project on `jotaeme.dev`. `jotaeme-dev` already lists it in `src/content/code.json` as `devsu-microservicios` with status `soon`.
+The owner wants this to be the next project on `jotaeme.dev`. `jotaeme-dev` already lists it in `src/content/code.json` as `<company>-microservicios` with status `soon`.
 
 The work is split in three specs, in this order:
 
@@ -35,7 +35,7 @@ Bugs reproduced on the running stack:
 
 Problems found by reading the repo:
 
-- "Devsu" appears in 156 files, and the README presents a technical test.
+- The name of the company behind the technical test appears in 156 files, and the README presents a technical test.
 - The README shows the personal email and the retired LinkedIn URL `/juanmavelezdev`.
 - There is no license, CI, screenshot or architecture picture.
 - `mvnw` is not executable, and `documentation/queries-verificacion-async.sql` is linked but does not exist.
@@ -82,17 +82,17 @@ There is no data to migrate. Existing local volumes are discarded.
 
 | Today | New |
 | ----- | --- |
-| Repo and Maven artifact `devsu-microservicios` / `devsu` | `event-bank` |
-| `groupId` `com.devsu`; packages `com.devsu.client`, `com.devsu.account` | `dev.jotaeme.eventbank`; `dev.jotaeme.eventbank.customer`, `dev.jotaeme.eventbank.account` |
+| Repo and Maven artifact `<company>-microservicios` / `<company>` | `event-bank` |
+| `groupId` `com.<company>`; packages `com.<company>.client`, `com.<company>.account` | `dev.jotaeme.eventbank`; `dev.jotaeme.eventbank.customer`, `dev.jotaeme.eventbank.account` |
 | Module `client-service` | `customer-service` |
-| `DevsuProperties`, config prefix `devsu.*` | `EventBankProperties`, `eventbank.*` |
-| Database and user `devsu_db` / `devsu` | `eventbank` / `eventbank` |
+| `<Company>Properties`, config prefix `<company>.*` | `EventBankProperties`, `eventbank.*` |
+| Database and user `<company>_db` / `<company>` | `eventbank` / `eventbank` |
 | Schema `client` | `customer` |
-| Topic `devsu.client.events` | `eventbank.customer.events` |
-| Containers `devsu-*` | `event-bank-*`, with Compose project `name: event-bank` |
-| Metrics `devsu.*` | `eventbank.*` |
-| `postman/Devsu*.json` | `docs/postman/event-bank.*.json` |
-| Dashboard `devsu-negocio.json` | `event-bank.json` |
+| Topic `<company>.client.events` | `eventbank.customer.events` |
+| Containers `<company>-*` | `event-bank-*`, with Compose project `name: event-bank` |
+| Metrics `<company>.*` | `eventbank.*` |
+| `postman/<Company>*.json` | `docs/postman/event-bank.*.json` |
+| Dashboard `<company>-negocio.json` | `event-bank.json` |
 
 ### Domain and tables
 
@@ -235,12 +235,12 @@ Everything goes in one branch and one pull request, with at least one commit per
 20. After the merge and a second confirmation, run:
 
 ```bash
-gh repo rename event-bank --repo JuanMaVelezPa/devsu-microservicios
+gh repo rename event-bank --repo JuanMaVelezPa/<company>-microservicios
 git remote set-url origin https://github.com/JuanMaVelezPa/event-bank.git
 gh repo edit JuanMaVelezPa/event-bank \
   --description "Event-driven banking microservices: Spring Boot 4 (Java 25), Kafka with a transactional outbox, PostgreSQL, Prometheus and Grafana." \
   --homepage "https://jotaeme.dev" \
-  --remove-topic devsu --add-topic transactional-outbox --add-topic event-driven --add-topic testcontainers
+  --remove-topic <company> --add-topic transactional-outbox --add-topic event-driven --add-topic testcontainers
 ```
 
 ### README content, in order
@@ -260,8 +260,8 @@ gh repo edit JuanMaVelezPa/event-bank \
 
 **Rename and language**
 
-- [ ] `git grep -il devsu` lists only `specs/01-event-bank-publish-readiness.md`.
-- [ ] No tracked path contains `devsu`, `client-service`, `cliente`, `cuenta` or `movimiento`.
+- [ ] `git grep -i` with the old company name prints nothing.
+- [ ] No tracked path contains the old company name, `client-service`, `cliente`, `cuenta` or `movimiento`.
 - [ ] Code, API, tables, messages, docs and Postman have no Spanish text. Proper names are the exception.
 - [ ] `git grep -n "juanmavelezpa@gmail.com"` and `git grep -n "juanmavelezdev"` print nothing outside `specs/`.
 
@@ -297,7 +297,7 @@ gh repo edit JuanMaVelezPa/event-bank \
 - [ ] The Mermaid diagrams render on GitHub.
 - [ ] CI passes on the pull request.
 - [ ] `https://github.com/JuanMaVelezPa/event-bank` opens, the old URL redirects to it, and GitHub detects the MIT license.
-- [ ] The repo has the new description, website and topics, without the `devsu` topic.
+- [ ] The repo has the new description, website and topics, without the topic of the old company name.
 
 ## Decisions
 
@@ -316,6 +316,7 @@ gh repo edit JuanMaVelezPa/event-bank \
 - **Yes:** Claude runs the GitHub steps, with a confirmation before each one. The owner merges.
 
 - **Yes:** B5, found during step 4 and added to step 13.
+- **Yes:** remove the company name from this spec too, before the pull request. `<company>` marks where it was.
 - **Yes:** accept the delay between deactivating a customer and rejecting its transactions, and explain it in `docs/architecture.md` with the alternatives: a shorter outbox interval, a synchronous call, a two-step deactivation or a later correction. Deactivating the account itself has no delay.
 
 **Defaults set in this spec, to check in review**
@@ -334,7 +335,7 @@ gh repo edit JuanMaVelezPa/event-bank \
 | Spring Boot 4.2 or springdoc 3 changes behavior | The upgrade is step 2, checked alone against the baseline. |
 | A wrong event rename breaks the sync without a compile error | Both services change in one commit, and the running stack is checked after step 4. |
 | Old local volumes fail with the new schema | `docs/getting-started.md` says to run `docker compose down -v`, which deletes local data. |
-| The old commits and this spec still name Devsu in a public repo | Accepted with the decision to keep the history. |
+| The old commits still name the company in a public repo | Accepted with the decision to keep the history. |
 | The CI badge points to `event-bank` before the rename | It shows as broken only between steps 18 and 20. |
 
 ## What is **not** in this spec
