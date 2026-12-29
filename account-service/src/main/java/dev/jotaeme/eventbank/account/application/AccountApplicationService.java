@@ -9,7 +9,7 @@ import dev.jotaeme.eventbank.account.application.port.AccountRepositoryPort;
 import dev.jotaeme.eventbank.account.application.port.BusinessMetricsPort;
 import dev.jotaeme.eventbank.account.application.port.CustomerReferenceRepositoryPort;
 import dev.jotaeme.eventbank.account.domain.exception.AccountNotFoundException;
-import dev.jotaeme.eventbank.account.domain.exception.CustomerReferenceNotFoundException;
+import dev.jotaeme.eventbank.account.domain.exception.CustomerNotFoundException;
 import dev.jotaeme.eventbank.account.domain.exception.DuplicateAccountException;
 import dev.jotaeme.eventbank.account.domain.exception.InactiveCustomerException;
 import dev.jotaeme.eventbank.account.domain.model.Account;
@@ -85,7 +85,7 @@ public class AccountApplicationService {
 
     private void requireActiveCustomerReference(Long customerId) {
         CustomerReference reference = customerReferenceRepository.findById(customerId)
-                .orElseThrow(CustomerReferenceNotFoundException::new);
+                .orElseThrow(CustomerNotFoundException::new);
         if (!reference.isActive()) {
             throw new InactiveCustomerException();
         }

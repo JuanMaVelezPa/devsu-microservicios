@@ -51,6 +51,10 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+    distribution:
+      # Buckets for the p95 latency panel in Grafana
+      percentiles-histogram:
+        http.server.requests: true
   prometheus:
     metrics:
       export:

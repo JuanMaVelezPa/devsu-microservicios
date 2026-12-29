@@ -105,7 +105,7 @@ class AccountApiTest {
     }
 
     @Test
-    void shouldReturn422WhenCustomerReferenceNotFound() throws Exception {
+    void shouldReturn404WhenCustomerReferenceNotFound() throws Exception {
         String body = """
                 {
                   "customerId": 999,
@@ -116,7 +116,7 @@ class AccountApiTest {
                 """;
 
         mockMvc.perform(post("/api/accounts").contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isUnprocessableContent())
+                .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error.code").value("CUSTOMER_NOT_FOUND"));
     }
 
