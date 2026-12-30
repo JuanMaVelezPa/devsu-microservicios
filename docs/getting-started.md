@@ -84,7 +84,7 @@ If you send the requests one by one, send those two again until their tests pass
 You can also run it without Postman:
 
 ```bash
-docker run --rm --network host -v "$PWD/docs/postman:/etc/newman:ro" postman/newman:alpine \
+docker run --rm --network host -v "$PWD/docs/postman:/etc/newman:ro" postman/newman:6.1.3-alpine \
   run event-bank.postman_collection.json -e event-bank.postman_environment.json
 ```
 

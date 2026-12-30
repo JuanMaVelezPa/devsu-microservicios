@@ -66,3 +66,37 @@ jobs:
         run: |
           docker run --rm -v "$PWD/infra/prometheus:/etc/prometheus:ro" \
             --entrypoint promtool "$PROMETHEUS_IMAGE" check config /etc/prometheus/prometheus.yml
+
+  # The only job that checks the event contract between the two services on the running stack
+  e2e:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Create .env
+        run: cp .env.example .env
+
+      # Compose also starts postgres and kafka, because the services depend on them. Monitoring is not needed
+      - name: Build and start the stack
+        run: docker compose up -d --build --wait customer-service account-service
+
+      # The collection waits until account-service receives the events of customer-service
+      - name: Run the Postman collection
+        run: |
+          docker run --rm --network host -v "$PWD/docs/postman:/etc/newman:ro" postman/newman:6.1.3-alpine \
+            run event-bank.postman_collection.json -e event-bank.postman_environment.json
+
+      - name: Load the sample data
+        run: docker compose run --rm -T -e PAUSE_SECONDS=0 demo-seed
+
+      # shell: bash also fails when the first command of a pipe fails
+      - name: Load the sample data again, which must add nothing
+        shell: bash
+        run: |
+          docker compose run --rm -T -e PAUSE_SECONDS=0 demo-seed | tee seed.log
+          grep -qxF 'The sample data was already loaded. Nothing to add.' seed.log
+
+      - name: Print Compose logs
+        if: failure()
+        run: docker compose logs --no-color
