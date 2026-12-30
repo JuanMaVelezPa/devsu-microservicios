@@ -1,6 +1,6 @@
 # SPEC 02 — Continuous integration aligned with Branch Hub
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-30
 > **Objective:** Bring the CI of `event-bank` to the level of `branch-hub`, so that every change is checked on the running stack and every version tag publishes a release.
@@ -148,31 +148,31 @@ Everything goes in one branch, `spec-02-continuous-integration`, and one pull re
 
 **CI**
 
-- [ ] A pull request to `main` and a push to `main` run `verify`, `config` and `e2e`, and the three pass.
-- [ ] Every job of the three workflows runs on `ubuntu-26.04`.
-- [ ] A failing test makes `verify` fail, and the run has the artifact `test-reports`.
-- [ ] `config` runs `promtool` from the image tag in `docker-compose.yml`, with no version written in the workflow.
-- [ ] `e2e` runs the whole Postman collection with 0 failed tests.
-- [ ] An event type renamed in only one service makes `e2e` fail.
-- [ ] In `e2e`, the second run of `demo-seed` exits with code 0 and adds nothing.
-- [ ] A failed `e2e` run has the Compose logs in its output.
-- [ ] CodeQL reports results for `java-kotlin` in the Security tab.
-- [ ] The workflows use no repository secret, no `pull_request_target` and no self-hosted runner.
+- [x] A pull request to `main` and a push to `main` run `verify`, `config` and `e2e`, and the three pass.
+- [x] Every job of the three workflows runs on `ubuntu-26.04`.
+- [x] A failing test makes `verify` fail, and the run has the artifact `test-reports`.
+- [x] `config` runs `promtool` from the image tag in `docker-compose.yml`, with no version written in the workflow.
+- [x] `e2e` runs the whole Postman collection with 0 failed tests.
+- [x] An event type renamed in only one service makes `e2e` fail.
+- [x] In `e2e`, the second run of `demo-seed` exits with code 0 and adds nothing.
+- [x] A failed `e2e` run has the Compose logs in its output.
+- [x] CodeQL reports results for `java-kotlin` in the Security tab.
+- [x] The workflows use no repository secret, no `pull_request_target` and no self-hosted runner.
 
 **Versions and maintenance**
 
-- [ ] `./mvnw -v` prints Maven 3.10.3, and `./mvnw clean verify` passes from a fresh clone with no `chmod`.
-- [ ] `docker-compose.yml` uses `prom/prometheus:v3.13.7`, and the three Prometheus targets are up on the running stack.
-- [ ] `docs/maintenance.md` exists, `docs/README.md` links to it, and each of its commands runs without errors.
-- [ ] `gh api repos/JuanMaVelezPa/event-bank/vulnerability-alerts` returns 204, and Dependabot opens no pull request.
+- [x] `./mvnw -v` prints Maven 3.10.3, and `./mvnw clean verify` passes from a fresh clone with no `chmod`.
+- [x] `docker-compose.yml` uses `prom/prometheus:v3.13.7`, and the three Prometheus targets are up on the running stack.
+- [x] `docs/maintenance.md` exists, `docs/README.md` links to it, and each of its commands runs without errors.
+- [x] `gh api repos/JuanMaVelezPa/event-bank/vulnerability-alerts` returns 204, and Dependabot opens no pull request.
 
 **Release and ruleset**
 
-- [ ] The three `pom.xml` files have the version `1.0.0`.
-- [ ] `changelog-section.sh` exits with an error for a version that has no section.
-- [ ] The tag `v1.0.0` creates a GitHub Release whose notes equal the `## v1.0.0` section of `CHANGELOG.md`.
-- [ ] `README.md` shows the CI, CodeQL and release badges, and each one links to its page.
-- [ ] The ruleset requires `verify`, `config` and `e2e`, and lists the admin role as bypass.
+- [x] The three `pom.xml` files have the version `1.0.0`.
+- [x] `changelog-section.sh` exits with an error for a version that has no section.
+- [x] The tag `v1.0.0` creates a GitHub Release whose notes equal the `## v1.0.0` section of `CHANGELOG.md`.
+- [x] `README.md` shows the CI, CodeQL and release badges, and each one links to its page.
+- [x] The ruleset requires `verify`, `config` and `e2e`, and lists the admin role as bypass.
 
 ## Decisions
 
