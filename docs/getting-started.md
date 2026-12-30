@@ -70,6 +70,19 @@ if you change a value there, export it in the terminal too.
 You need Java 25 and Docker running. The tests start their own PostgreSQL with Testcontainers
 and an embedded Kafka broker, so the Compose stack is not needed.
 
+## What CI runs
+
+GitHub Actions runs these jobs on every pull request and on every push to `main`:
+
+| Job | What it checks | Required to merge |
+| --- | -------------- | ----------------- |
+| `verify` | All the tests. If one fails, the run has the reports in the artifact `test-reports` | Yes |
+| `config` | The Compose file, with and without the `demo` profile, and the Prometheus configuration | Yes |
+| `e2e` | The running stack: the whole Postman collection, and the sample data loaded twice | Yes |
+| `analyze` | CodeQL looks for security problems in the Java code, also once a week. The results are in the Security tab | No |
+
+`e2e` is the only job that notices when the two services disagree about an event.
+
 ## Use Postman
 
 Import the two files of [`postman/`](postman/):
@@ -118,3 +131,30 @@ SELECT id, name, active, synced_at FROM account.customer_reference ORDER BY id;
 | `KAFKA_CONSUMER_MAX_POLL_RECORDS` | 500 | Most events the consumer takes in one poll |
 
 After a change, run `docker compose up -d`.
+
+## Publish a release
+
+1. In a pull request, set the new version in the three `pom.xml` files, without `-SNAPSHOT`:
+
+   ```bash
+   grep -n -m1 '<version>[0-9.]*</version>' customer-service/pom.xml account-service/pom.xml
+   grep -n -A1 '<artifactId>event-bank</artifactId>' pom.xml
+   ```
+
+2. In the same pull request, move the `Unreleased` content of [CHANGELOG.md](../CHANGELOG.md) under a new
+   `## vX.Y.Z` heading, and leave an empty `## Unreleased` on top. Preview the notes:
+
+   ```bash
+   .github/scripts/changelog-section.sh vX.Y.Z
+   ```
+
+3. Merge the pull request, then tag the merge commit:
+
+   ```bash
+   git switch main && git pull
+   git tag -a vX.Y.Z -m "vX.Y.Z"
+   git push origin vX.Y.Z
+   ```
+
+The `Release` workflow creates the GitHub Release with that section as its notes. It fails if the tagged commit
+is not on `main`, or if the changelog has no section for the tag. It does not publish images or deploy anything.

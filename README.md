@@ -2,7 +2,9 @@
 
 Event-driven banking microservices for customers, accounts, transactions and statements, built with Spring Boot and Kafka.
 
-[![CI](https://github.com/JuanMaVelezPa/event-bank/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanMaVelezPa/event-bank/actions/workflows/ci.yml)
+[![CI](https://github.com/JuanMaVelezPa/event-bank/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JuanMaVelezPa/event-bank/actions/workflows/ci.yml?query=branch%3Amain)
+[![CodeQL](https://github.com/JuanMaVelezPa/event-bank/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/JuanMaVelezPa/event-bank/actions/workflows/codeql.yml?query=branch%3Amain)
+[![Latest release](https://img.shields.io/github/v/release/JuanMaVelezPa/event-bank)](https://github.com/JuanMaVelezPa/event-bank/releases/latest)
 
 ## Highlights
 
@@ -94,6 +96,8 @@ To run the tests, you need Java 25 and Docker running:
 
 - [Getting started](docs/getting-started.md): Docker, Maven, tests, sample data and Postman
 - [Architecture](docs/architecture.md): diagrams, API rules, data model, decisions and limits
+- [Maintenance](docs/maintenance.md): monthly review of versions and alerts
+- [Changelog](CHANGELOG.md): what each release brings
 
 ## Origin
 

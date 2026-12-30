@@ -13,7 +13,7 @@
 
     <groupId>dev.jotaeme.eventbank</groupId>
     <artifactId>event-bank</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <packaging>pom</packaging>
     <name>Event Bank</name>
     <description>Event-driven banking microservices with REST APIs, Kafka and a transactional outbox</description>

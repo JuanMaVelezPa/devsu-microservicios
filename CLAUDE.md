@@ -27,10 +27,20 @@ docker compose --profile demo up -d                      # sample data; safe to 
 - Never log or publish a customer password.
 - Compose ports stay on `127.0.0.1`, because the API has no authentication.
 
+## CI
+
+- `.github/workflows/ci.yml` runs `verify`, `config` and `e2e` on every pull request and push to `main`.
+  The ruleset `Protect main` requires those three names: renaming a job means updating the ruleset.
+- Do not add path filters. A required check that is skipped blocks the merge forever.
+- Runners stay pinned to `ubuntu-26.04`, never `ubuntu-latest`.
+- Workflows use no repository secret, no `pull_request_target` and no self-hosted runner.
+- A `vX.Y.Z` tag publishes a release. The steps are in `docs/getting-started.md`.
+
 ## When you change
 
 - An endpoint or an error code: update the OpenAPI annotations, `docs/postman/` and `docs/architecture.md`.
 - A metric name: update the Grafana dashboard in `infra/grafana/`.
+- Something a user notices: add it under `## Unreleased` in `CHANGELOG.md`.
 - A setting: update `.env.example` and `docs/getting-started.md`.
 
 Specs are in `specs/`. They record decisions, so do not rewrite an implemented one.
