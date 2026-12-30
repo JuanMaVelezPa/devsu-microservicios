@@ -13,9 +13,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The job names are required checks in the ruleset of main: renaming one means updating the ruleset
+# Pinned runner: ubuntu-latest moves to a new Ubuntu release without notice
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -29,3 +31,72 @@ jobs:
       # The integration tests start PostgreSQL with Testcontainers, on the Docker of the runner
       - name: Build and test
         run: ./mvnw -B clean verify
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: "*/target/surefire-reports/"
+          if-no-files-found: ignore
+
+  config:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # The services use env_file: .env, so Compose needs the file even to validate
+      - name: Create .env
+        run: cp .env.example .env
+
+      - name: Validate the Compose setup
+        run: docker compose config --quiet
+
+      - name: Validate the Compose setup with the demo profile
+        run: docker compose --profile demo config --quiet
+
+      # promtool ships inside the image, so it runs on the version that docker-compose.yml deploys
+      - name: Read the Prometheus image tag
+        run: |
+          docker compose config --format json > compose.json
+          echo "PROMETHEUS_IMAGE=$(jq -er .services.prometheus.image compose.json)" >> "$GITHUB_ENV"
+
+      - name: Validate the Prometheus configuration
+        run: |
+          docker run --rm -v "$PWD/infra/prometheus:/etc/prometheus:ro" \
+            --entrypoint promtool "$PROMETHEUS_IMAGE" check config /etc/prometheus/prometheus.yml
+
+  # The only job that checks the event contract between the two services on the running stack
+  e2e:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Create .env
+        run: cp .env.example .env
+
+      # Compose also starts postgres and kafka, because the services depend on them. Monitoring is not needed
+      - name: Build and start the stack
+        run: docker compose up -d --build --wait customer-service account-service
+
+      # The collection waits until account-service receives the events of customer-service
+      - name: Run the Postman collection
+        run: |
+          docker run --rm --network host -v "$PWD/docs/postman:/etc/newman:ro" postman/newman:6.1.3-alpine \
+            run event-bank.postman_collection.json -e event-bank.postman_environment.json
+
+      - name: Load the sample data
+        run: docker compose run --rm -T -e PAUSE_SECONDS=0 demo-seed
+
+      # shell: bash also fails when the first command of a pipe fails
+      - name: Load the sample data again, which must add nothing
+        shell: bash
+        run: |
+          docker compose run --rm -T -e PAUSE_SECONDS=0 demo-seed | tee seed.log
+          grep -qxF 'The sample data was already loaded. Nothing to add.' seed.log
+
+      - name: Print Compose logs
+        if: failure()
+        run: docker compose logs --no-color

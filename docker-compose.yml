@@ -101,7 +101,7 @@ services:
       start_period: 60s
 
   prometheus:
-    image: prom/prometheus:v3.17.0
+    image: prom/prometheus:v3.13.7
     container_name: event-bank-prometheus
     restart: unless-stopped
     ports:
@@ -142,7 +142,7 @@ services:
     build:
       context: ./demo
       dockerfile_inline: |
-        FROM alpine:3.23
+        FROM alpine:3.25
         RUN apk add --no-cache curl jq
     container_name: event-bank-demo-seed
     restart: "no"
