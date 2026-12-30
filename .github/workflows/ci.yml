@@ -39,3 +39,30 @@ jobs:
           name: test-reports
           path: "*/target/surefire-reports/"
           if-no-files-found: ignore
+
+  config:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # The services use env_file: .env, so Compose needs the file even to validate
+      - name: Create .env
+        run: cp .env.example .env
+
+      - name: Validate the Compose setup
+        run: docker compose config --quiet
+
+      - name: Validate the Compose setup with the demo profile
+        run: docker compose --profile demo config --quiet
+
+      # promtool ships inside the image, so it runs on the version that docker-compose.yml deploys
+      - name: Read the Prometheus image tag
+        run: |
+          docker compose config --format json > compose.json
+          echo "PROMETHEUS_IMAGE=$(jq -er .services.prometheus.image compose.json)" >> "$GITHUB_ENV"
+
+      - name: Validate the Prometheus configuration
+        run: |
+          docker run --rm -v "$PWD/infra/prometheus:/etc/prometheus:ro" \
+            --entrypoint promtool "$PROMETHEUS_IMAGE" check config /etc/prometheus/prometheus.yml
